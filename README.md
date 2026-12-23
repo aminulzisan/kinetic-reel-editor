@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/og.png" alt="Kinetic Reel Editor: AI video editing skill that turns a talking video into a kinetic typography reel" width="760">
+  <img src="docs/banner.png" alt="Kinetic Reel Editor: AI video editing skill that turns a talking video into a kinetic typography reel" width="760">
 </p>
 
 <h1 align="center">Kinetic Reel Editor</h1>
