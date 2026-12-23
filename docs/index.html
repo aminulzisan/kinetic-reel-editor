@@ -20,7 +20,8 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"SoftwareApplication","name":"Kinetic Reel Editor","applicationCategory":"MultimediaApplication","operatingSystem":"Linux, macOS, Windows (WSL)","description":"An AI agent skill that turns a talking video into a finished kinetic-typography reel with word-timed captions, text behind the speaker, 3D props, maps, sound effects and music.","url":"https://aminulzisan.github.io/kinetic-reel-editor/","downloadUrl":"https://github.com/aminulzisan/kinetic-reel-editor/releases/latest","softwareVersion":"1.0.0","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"aminulzisan","url":"https://github.com/aminulzisan"}},
-{"@type":"VideoObject","name":"Kinetic typography reel sample","description":"A 49-second Bangla talking video edited with Kinetic Reel Editor.","thumbnailUrl":"https://aminulzisan.github.io/kinetic-reel-editor/samples/frame-1.jpg","contentUrl":"https://aminulzisan.github.io/kinetic-reel-editor/samples/english-for-editors.mp4","uploadDate":"2026-12-24T00:00:00Z","duration":"PT49S"}
+{"@type":"VideoObject","name":"English kinetic typography reel sample","description":"A 26-second English talking video edited with Kinetic Reel Editor.","thumbnailUrl":"https://aminulzisan.github.io/kinetic-reel-editor/samples/cooler-frame-1.jpg","contentUrl":"https://aminulzisan.github.io/kinetic-reel-editor/samples/cooler-reel.mp4","uploadDate":"2026-12-24T00:00:00Z","duration":"PT26S"},
+{"@type":"VideoObject","name":"Bangla kinetic typography reel sample","description":"A 49-second Bangla talking video edited with Kinetic Reel Editor.","thumbnailUrl":"https://aminulzisan.github.io/kinetic-reel-editor/samples/frame-1.jpg","contentUrl":"https://aminulzisan.github.io/kinetic-reel-editor/samples/english-for-editors.mp4","uploadDate":"2026-12-24T00:00:00Z","duration":"PT49S"}
 ]}
 </script>
 <style>
@@ -35,6 +36,7 @@ video{width:100%;aspect-ratio:9/16;border-radius:24px;background:#000;display:bl
 .btns{display:flex;flex-wrap:wrap;gap:12px}.btn{padding:12px 22px;border-radius:99px;border:2px solid var(--btn);font-weight:650;text-decoration:none;color:var(--acc)}.btn.p{background:var(--btn);color:var(--btnfg)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}.card p{color:var(--mut)}
 pre{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;overflow:auto;font-size:14px;margin:12px 0}
+.more{margin-top:64px}.more h2{margin-top:0}
 footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);color:var(--mut);font-size:15px}
 @media(max-width:760px){.hero{grid-template-columns:1fr;gap:32px}video{max-width:320px;margin:auto}}
 </style>
@@ -46,6 +48,10 @@ footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);color:v
 <p class="lead">Kinetic Reel Editor is a free, open-source AI video editing skill for Claude, Claude Code, Codex, Gemini CLI and Cursor.</p>
 <div class="btns"><a class="btn p" href="https://github.com/aminulzisan/kinetic-reel-editor/releases/latest/download/kinetic-reel-editor-for-any-agent.zip">Download the skill</a><a class="btn" href="https://github.com/aminulzisan/kinetic-reel-editor">View on GitHub</a></div>
 </div>
+<video controls playsinline preload="metadata" poster="samples/cooler-frame-1.jpg" src="samples/cooler-reel.mp4" aria-label="Sample reel in English, edited with Kinetic Reel Editor"></video>
+</section>
+<section class="hero more" id="bangla">
+<div><h2>It works in Bangla too</h2><p class="lead">Same skill, different footage. The colour, objects and scenes are chosen again for each video.</p></div>
 <video controls playsinline preload="metadata" poster="samples/frame-1.jpg" src="samples/english-for-editors.mp4" aria-label="Sample reel in Bangla, edited with Kinetic Reel Editor"></video>
 </section>
 <h2>What it adds to your video</h2>
@@ -61,5 +67,5 @@ footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);color:v
 <pre>/plugin marketplace add aminulzisan/kinetic-reel-editor
 /plugin install kinetic-reel-editor@kinetic-reel-editor</pre>
 <p>For the Claude app, Codex, Gemini CLI or Cursor, <a href="https://github.com/aminulzisan/kinetic-reel-editor#install">see the install guide</a>. It needs Python 3.9+ and FFmpeg on Linux, macOS or Windows with WSL.</p>
-<footer>MIT licensed. Made by <a href="https://github.com/aminulzisan">aminulzisan</a>. The sample video is not covered by the licence.</footer>
+<footer>MIT licensed. Made by <a href="https://github.com/aminulzisan">aminulzisan</a>. The sample videos are not covered by the licence.</footer>
 </main></body></html>

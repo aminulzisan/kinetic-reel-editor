@@ -22,9 +22,9 @@ Kinetic Reel Editor's own code, sound effects, music beds and 3D props are under
 
 If you plan to redistribute any of these inside your own product, read their licences first.
 
-## The sample video
+## The sample videos
 
-The video, preview and frames in `docs/` show a real person and are here to demonstrate the skill. They are **not** covered by the MIT License. Please do not reuse them.
+The videos, previews and frames in `docs/` show real people and are here to demonstrate the skill. They are **not** covered by the MIT License. Please do not reuse them.
 
 ## Licence texts
 

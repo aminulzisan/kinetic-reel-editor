@@ -20,16 +20,24 @@
 <p align="center">
   <a href="https://github.com/aminulzisan/kinetic-reel-editor/releases/latest/download/kinetic-reel-editor-for-any-agent.zip"><b>⬇ Download the skill</b></a>
   &nbsp;·&nbsp;
-  <a href="https://aminulzisan.github.io/kinetic-reel-editor/"><b>▶ Watch the sample with sound</b></a>
+  <a href="https://aminulzisan.github.io/kinetic-reel-editor/"><b>▶ Watch the samples with sound</b></a>
 </p>
 
 ## Sample
 
-A 49-second Bangla talking video, edited with this skill:
+Two talking videos, edited with this skill. Click either one to watch it with sound.
 
-<p align="center">
-  <a href="https://aminulzisan.github.io/kinetic-reel-editor/"><img src="docs/samples/preview.gif" alt="Kinetic typography reel sample: green Bangla captions behind the speaker, cash, laptop and headset props" width="300"></a>
-</p>
+| English, 26 seconds | Bangla, 49 seconds |
+| :---: | :---: |
+| <a href="https://aminulzisan.github.io/kinetic-reel-editor/"><img src="docs/samples/cooler-preview.gif" alt="English kinetic typography reel sample: orange captions behind the speaker with an hourglass and cooler" width="300"></a> | <a href="https://aminulzisan.github.io/kinetic-reel-editor/#bangla"><img src="docs/samples/preview.gif" alt="Bangla kinetic typography reel sample: green captions behind the speaker, cash, laptop and headset props" width="300"></a> |
+
+**From the English reel**
+
+| Text behind the speaker | Custom artwork | Counting numbers |
+| :---: | :---: | :---: |
+| <img src="docs/samples/cooler-frame-1.jpg" alt="Orange fence headline tucked behind the speaker's head" width="230"> | <img src="docs/samples/cooler-frame-2.jpg" alt="Open cooler with a separate ice compartment" width="230"> | <img src="docs/samples/cooler-frame-3.jpg" alt="31 features counter above an orange cooler" width="230"> |
+
+**From the Bangla reel**
 
 | Text behind the speaker | Named 3D objects | Turning to dust |
 | :---: | :---: | :---: |
@@ -151,4 +159,4 @@ New styles, props and fixes are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) 
 
 ## Licence
 
-[MIT](LICENSE) for the skill's own code, props, sounds and music. Fonts, map code and downloaded models keep their own licences, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The person cut-out model is GPL-3.0 and is downloaded separately. The sample video is not covered by the MIT License.
+[MIT](LICENSE) for the skill's own code, props, sounds and music. Fonts, map code and downloaded models keep their own licences, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The person cut-out model is GPL-3.0 and is downloaded separately. The sample videos are not covered by the MIT License.
