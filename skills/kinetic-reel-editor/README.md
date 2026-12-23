@@ -1,0 +1,18 @@
+# Kinetic Reel Editor
+
+Turns a talking video into a finished reel: big captions on the voice, text behind the speaker, 3D objects, maps, glow transitions, sound effects and music. The AI picks the colours, words, scenes and animations for each video.
+
+## Use it with Claude
+Add the `.skill` file to your skills, then send a video and say "edit this". Claude needs code execution with network access turned on.
+
+## Use it with another agent (Codex, Gemini CLI, Cursor and similar)
+Unzip it into your project and say: "Read AGENTS.md in the kinetic-reel-editor folder and edit my video.mp4". The agent must be able to run commands on a computer with internet access. A chat that cannot run code, or whose sandbox has no internet, cannot use it.
+
+## Use it without any AI
+```
+bash scripts/setup.sh
+python3 scripts/reel.py video.mp4 --lang en --render --out job
+```
+You get an automatic cut in `job/final.mp4`. It is good; an AI or a person improving the plan makes it better, mostly by fixing misheard words.
+
+Works on Linux and macOS (Windows through WSL). See `assets/LICENSES.md` for licences. You are responsible for having the rights to the videos, photos and music you put in.

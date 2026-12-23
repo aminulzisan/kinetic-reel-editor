@@ -1,0 +1,14 @@
+{
+ "_about": "A short pattern to copy. Replace input.mp4 and every time and word with your own. Needs campus photos only if you use grid, photo, phone or cta.",
+ "source": "input.mp4",
+ "clips": [{"in": 0, "out": 2.4, "cx": 0.5}, {"in": 2.4, "out": 14.4, "cx": 0.5}],
+ "theme": {"accent": "auto", "topic": "learning a language"},
+ "music": {"file": "auto", "switchAt": 8.2},
+ "scenes": [
+  {"type": "talk", "start": 0, "end": 2.4, "transition": "orb", "zoom": [1, 1.06], "captions": [{"at": 0.1, "y": "head", "depth": true, "size": "xl", "hero": {"text": "90%", "at": 0.3, "anim": "count"}}], "elements": [{"type": "pill", "at": 1.3, "text": "give up", "tone": "red", "x": 0.8, "y": 0.4}]},
+  {"type": "props", "start": 2.4, "end": 5.4, "transition": "leak", "captions": [{"at": 2.5, "y": 0.155, "lead": "they waste", "hero": {"words": [["years", 2.7]]}}], "items": [{"src": "prop:hourglass", "at": 3.1, "label": "time"}, {"src": "prop:cash", "at": 4.2, "label": "money", "out": 5.2, "exit": "dust"}]},
+  {"type": "talk", "start": 5.4, "end": 8.2, "transition": "orb", "zoom": [1, 1.1], "punch": [6.6], "captions": [{"at": 5.6, "y": 0.75, "tone": "alert", "lead": "because the method is", "hero": {"text": "wrong", "at": 6.5, "anim": "slam"}}]},
+  {"type": "props", "start": 8.2, "end": 11, "transition": "slide", "band": false, "captions": [{"at": 8.3, "y": 0.17, "lead": "so start", "hero": {"text": "speaking", "at": 8.7, "anim": "letters"}, "tail": {"text": "from day one", "at": 9.4}}], "items": [{"src": "prop:mic", "at": 8.4, "enter": "spin", "size": 0.62, "y": 0.54}]},
+  {"type": "talk", "start": 11, "end": 14.4, "captions": [{"at": 11.3, "y": 0.75, "lead": "comment", "hero": {"words": [["START", 11.7]], "anim": "wipe"}, "tail": {"text": "and I will send the plan", "at": 12.2}}]}
+ ]
+}

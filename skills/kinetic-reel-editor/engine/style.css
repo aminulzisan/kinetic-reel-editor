@@ -1,0 +1,35 @@
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#000;overflow:hidden}
+#stage{position:relative;overflow:hidden;font-family:var(--font);font-weight:400;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+#stage *{will-change:auto}
+.abs{position:absolute}.fill{position:absolute;inset:0}
+.scene{position:absolute;inset:0;overflow:hidden}
+.scene>img,.media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* captions: small lead / big gradient hero / small tail */
+.cap{position:absolute;display:flex;flex-direction:column;white-space:nowrap;line-height:1;letter-spacing:-.018em}
+.lead{align-self:flex-start;font-weight:var(--leadw)}.tail{font-weight:var(--leadw)}
+.hero{font-weight:var(--herow);letter-spacing:-.018em;font-stretch:94%}
+/* room for matras and descenders: gradient text is only painted inside its own boxes */
+.hero .w{padding:.4em 0;margin-top:-.4em;margin-bottom:-.4em}
+.cap>div{padding:0 0 .01px}.cap::after{content:'';height:.01px}
+.w,.g{display:inline-block;transform-origin:50% 60%}
+.g{transform-origin:50% 75%}
+.ink{display:inline-block;padding:.35em .12em;margin:-.35em -.12em;background-clip:text!important;-webkit-background-clip:text!important;color:transparent}
+.dark .lead,.dark .tail{color:#fff}.light .lead,.light .tail{color:#0b1509}
+.dark .ink{background:radial-gradient(75% 85% at 46% 42%,rgba(255,255,255,.42),rgba(255,255,255,0) 72%),linear-gradient(180deg,var(--fhi),var(--flo) 78%)}
+.light .ink{background:radial-gradient(60% 80% at 52% 36%,rgba(255,255,255,.22),rgba(255,255,255,0) 70%),linear-gradient(180deg,var(--hi) 12%,var(--lo) 80%)}
+.dark .hero{filter:drop-shadow(0 calc(7*var(--u)) calc(7*var(--u)) rgba(0,0,0,.5))}
+.dark .lead,.dark .tail{text-shadow:0 calc(3*var(--u)) calc(10*var(--u)) rgba(0,0,0,.45)}
+.cap.alert .ink{background-image:linear-gradient(180deg,var(--alert1),var(--alert2) 80%)}
+.pill{position:absolute;border-radius:999px;overflow:hidden;white-space:nowrap;font-weight:640;line-height:1;display:flex;align-items:center;justify-content:center}
+.pill.red{background:var(--alertPill);color:var(--alertText);box-shadow:0 calc(10*var(--u)) calc(24*var(--u)) rgba(0,0,0,.22)}
+.pill.lime{background:linear-gradient(180deg,var(--pillhi),var(--pill));color:#0e1a08;border:calc(3*var(--u)) solid rgba(255,255,255,.75);box-shadow:0 calc(10*var(--u)) calc(24*var(--u)) rgba(0,0,0,.25)}
+.pill.ink2{background:#101610;color:#fff}
+.mint{background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 58%,var(--bg3) 100%)}
+.band{position:absolute;left:0;right:0;background:var(--band)}
+.card{position:absolute;background:#fff;overflow:hidden;box-shadow:0 calc(22*var(--u)) calc(50*var(--u)) rgba(var(--shadow),.22)}
+.card img{width:100%;height:100%;object-fit:cover;display:block}
+.ui{font-family:Inter,var(--font),sans-serif;letter-spacing:-.01em;color:#0f1411}
+
+/* near-red themes use ink for 'alert'; on footage it needs a light edge to read */
+.cap.dark.alert.inkalert .ink{background-image:linear-gradient(180deg,#fff,#d9dedb 80%)}

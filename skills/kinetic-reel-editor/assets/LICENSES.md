@@ -1,0 +1,4 @@
+- Fonts: Anek Bangla and Inter, SIL Open Font License 1.1 (texts in assets/fonts).
+- Sound effects, music beds, 3D props: made for this skill (scripts/make_sfx.py, make_music.py, props_source.js). Free to use in commercial videos.
+- Map shapes: Natural Earth via world-atlas (public domain data, ISC). d3-geo and topojson-client: ISC.
+- Downloaded on first use, not bundled: Robust Video Matting (GPL-3.0), sherpa-onnx speech models, IS-Net, extra Google Fonts (OFL).

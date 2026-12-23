@@ -1,0 +1,10 @@
+{
+  "name": "kinetic-reel-editor",
+  "version": "1.0.0",
+  "description": "Turns a talking video into a finished kinetic-typography reel: word-timed captions, text behind the speaker, 3D props, maps, transitions, sound effects and music.",
+  "author": { "name": "aminulzisan", "url": "https://github.com/aminulzisan" },
+  "homepage": "https://aminulzisan.github.io/kinetic-reel-editor/",
+  "repository": "https://github.com/aminulzisan/kinetic-reel-editor",
+  "license": "MIT",
+  "keywords": ["video-editing", "kinetic-typography", "captions", "reels", "shorts", "tiktok", "agent-skills"]
+}

@@ -1,0 +1,111 @@
+{
+ "music": "auto",
+ "scenes": [
+  {
+   "type": "plain",
+   "start": 0,
+   "end": 1.6,
+   "captions": [
+    {
+     "at": 0.15,
+     "y": 0.45,
+     "lead": "this is a",
+     "hero": {
+      "text": "style test",
+      "words": [
+       [
+        "style",
+        0.35
+       ],
+       [
+        "test",
+        0.6
+       ]
+      ]
+     },
+     "tail": {
+      "text": "no video needed",
+      "at": 0.95
+     }
+    }
+   ],
+   "elements": [
+    {
+     "type": "pill",
+     "at": 0.7,
+     "text": "ready",
+     "tone": "red",
+     "y": 0.36,
+     "x": 0.72
+    }
+   ]
+  },
+  {
+   "type": "props",
+   "start": 1.6,
+   "end": 4.6,
+   "transition": "leak",
+   "captions": [
+    {
+     "at": 1.75,
+     "y": 0.15,
+     "lead": "you get",
+     "hero": {
+      "text": "props",
+      "at": 1.9
+     }
+    }
+   ],
+   "items": [
+    {
+     "src": "prop:hourglass",
+     "at": 2.2,
+     "label": "time"
+    },
+    {
+     "src": "prop:rocket",
+     "at": 3.3,
+     "label": "growth"
+    }
+   ]
+  },
+  {
+   "type": "map",
+   "start": 4.6,
+   "end": 7,
+   "from": "Bangladesh",
+   "to": "Malaysia",
+   "captions": [
+    {
+     "at": 4.9,
+     "y": 0.72,
+     "lead": "and",
+     "hero": {
+      "text": "maps",
+      "at": 5.3,
+      "anim": "letters"
+     }
+    }
+   ]
+  },
+  {
+   "type": "blueprint",
+   "start": 7,
+   "end": 10,
+   "transition": "cut",
+   "src": "prop:house",
+   "scanAt": 8.1,
+   "captions": [
+    {
+     "at": 7.2,
+     "y": 0.16,
+     "lead": "and",
+     "hero": {
+      "text": "blueprints",
+      "at": 7.5
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+.render/
+reel_*/
+job/
+.DS_Store
