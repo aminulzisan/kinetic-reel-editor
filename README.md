@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.png" alt="Kinetic Reel Editor: AI video editing skill that turns a talking video into a kinetic typography reel" width="760">
+  <img src="docs/banner.jpg" alt="Kinetic Reel Editor: five kinetic typography reels made by an AI video editing skill from talking videos" width="100%">
 </p>
 
 <h1 align="center">Kinetic Reel Editor</h1>
@@ -27,11 +27,16 @@
 
 Six reels, covering all five styles. Click any of them to watch it with sound.
 
-### `kinetic`
+| `kinetic` · English, 26 s | `neon` · 41 s | `glow` · 23 s |
+| :---: | :---: | :---: |
+| <a href="https://aminulzisan.github.io/kinetic-reel-editor/"><img src="docs/samples/cooler-preview.gif" alt="English kinetic typography reel sample: orange captions behind the speaker with an hourglass and cooler" width="250"></a> | <a href="https://aminulzisan.github.io/kinetic-reel-editor/#neon"><img src="docs/samples/neon-preview.gif" alt="Neon style reel sample: glowing blue captions in a violet room" width="250"></a> | <a href="https://aminulzisan.github.io/kinetic-reel-editor/#glow"><img src="docs/samples/glow-preview.gif" alt="Glow style reel sample: lit yellow words over natural footage" width="250"></a> |
+| **`kinetic` · Bangla, 49 s** | **`canvas` · 41 s** | **`studio` · 23 s** |
+| <a href="https://aminulzisan.github.io/kinetic-reel-editor/#bangla"><img src="docs/samples/preview.gif" alt="Bangla kinetic typography reel sample: green captions behind the speaker, cash, laptop and headset props" width="250"></a> | <a href="https://aminulzisan.github.io/kinetic-reel-editor/#canvas"><img src="docs/samples/canvas-preview.gif" alt="Canvas style reel sample: bold type on red and white scenes with sound-wave bars" width="250"></a> | <a href="https://aminulzisan.github.io/kinetic-reel-editor/#studio"><img src="docs/samples/studio-preview.gif" alt="Studio style reel sample: orange italic captions and white scenes" width="250"></a> |
 
-| English, 26 seconds | Bangla, 49 seconds |
-| :---: | :---: |
-| <a href="https://aminulzisan.github.io/kinetic-reel-editor/"><img src="docs/samples/cooler-preview.gif" alt="English kinetic typography reel sample: orange captions behind the speaker with an hourglass and cooler" width="300"></a> | <a href="https://aminulzisan.github.io/kinetic-reel-editor/#bangla"><img src="docs/samples/preview.gif" alt="Bangla kinetic typography reel sample: green captions behind the speaker, cash, laptop and headset props" width="300"></a> |
+`neon` and `canvas` are the same clip edited twice. So are `glow` and `studio`.
+
+<details>
+<summary><b>See still frames from the two <code>kinetic</code> reels</b></summary>
 
 **From the English reel**
 
@@ -47,13 +52,7 @@ Six reels, covering all five styles. Click any of them to watch it with sound.
 | **Big hero words** | **Recoloured props** | **Red for negatives** |
 | <img src="docs/samples/frame-4.jpg" alt="English is a MUST headline above the speaker" width="230"> | <img src="docs/samples/frame-5.jpg" alt="3D calendar in the reel's accent colour" width="230"> | <img src="docs/samples/frame-6.jpg" alt="Red alert headline behind the speaker" width="230"> |
 
-### `neon`, `canvas`, `glow` and `studio`
-
-Two clips, each edited twice. The footage is the same, only the style changes.
-
-| `neon`, 41 seconds | `canvas`, 41 seconds | `glow`, 23 seconds | `studio`, 23 seconds |
-| :---: | :---: | :---: | :---: |
-| <a href="https://aminulzisan.github.io/kinetic-reel-editor/#neon"><img src="docs/samples/neon-preview.gif" alt="Neon style reel sample: glowing blue captions in a violet room" width="200"></a> | <a href="https://aminulzisan.github.io/kinetic-reel-editor/#canvas"><img src="docs/samples/canvas-preview.gif" alt="Canvas style reel sample: bold type on red and white scenes with sound-wave bars" width="200"></a> | <a href="https://aminulzisan.github.io/kinetic-reel-editor/#glow"><img src="docs/samples/glow-preview.gif" alt="Glow style reel sample: lit yellow words over natural footage" width="200"></a> | <a href="https://aminulzisan.github.io/kinetic-reel-editor/#studio"><img src="docs/samples/studio-preview.gif" alt="Studio style reel sample: orange italic captions and white scenes" width="200"></a> |
+</details>
 
 ## Five styles
 
