@@ -27,11 +27,18 @@
 
 Six reels, covering all five styles. Click any of them to watch it with sound.
 
-| `kinetic` · English, 26 s | `neon` · 41 s | `glow` · 23 s |
-| :---: | :---: | :---: |
-| <a href="https://aminulzisan.github.io/kinetic-reel-editor/"><img src="docs/samples/cooler-preview.gif" alt="English kinetic typography reel sample: orange captions behind the speaker with an hourglass and cooler" width="250"></a> | <a href="https://aminulzisan.github.io/kinetic-reel-editor/#neon"><img src="docs/samples/neon-preview.gif" alt="Neon style reel sample: glowing blue captions in a violet room" width="250"></a> | <a href="https://aminulzisan.github.io/kinetic-reel-editor/#glow"><img src="docs/samples/glow-preview.gif" alt="Glow style reel sample: lit yellow words over natural footage" width="250"></a> |
-| **`kinetic` · Bangla, 49 s** | **`canvas` · 41 s** | **`studio` · 23 s** |
-| <a href="https://aminulzisan.github.io/kinetic-reel-editor/#bangla"><img src="docs/samples/preview.gif" alt="Bangla kinetic typography reel sample: green captions behind the speaker, cash, laptop and headset props" width="250"></a> | <a href="https://aminulzisan.github.io/kinetic-reel-editor/#canvas"><img src="docs/samples/canvas-preview.gif" alt="Canvas style reel sample: bold type on red and white scenes with sound-wave bars" width="250"></a> | <a href="https://aminulzisan.github.io/kinetic-reel-editor/#studio"><img src="docs/samples/studio-preview.gif" alt="Studio style reel sample: orange italic captions and white scenes" width="250"></a> |
+<table>
+  <tr>
+    <td width="33%" align="center"><b><code>kinetic</code> · English, 26 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/"><img src="docs/samples/cooler-preview.gif" alt="English kinetic typography reel sample: orange captions behind the speaker with an hourglass and cooler" width="100%"></a></td>
+    <td width="33%" align="center"><b><code>neon</code> · 41 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#neon"><img src="docs/samples/neon-preview.gif" alt="Neon style reel sample: glowing blue captions in a violet room" width="100%"></a></td>
+    <td width="33%" align="center"><b><code>glow</code> · 23 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#glow"><img src="docs/samples/glow-preview.gif" alt="Glow style reel sample: lit yellow words over natural footage" width="100%"></a></td>
+  </tr>
+  <tr>
+    <td width="33%" align="center"><b><code>kinetic</code> · Bangla, 49 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#bangla"><img src="docs/samples/preview.gif" alt="Bangla kinetic typography reel sample: green captions behind the speaker, cash, laptop and headset props" width="100%"></a></td>
+    <td width="33%" align="center"><b><code>canvas</code> · 41 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#canvas"><img src="docs/samples/canvas-preview.gif" alt="Canvas style reel sample: bold type on red and white scenes with sound-wave bars" width="100%"></a></td>
+    <td width="33%" align="center"><b><code>studio</code> · 23 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#studio"><img src="docs/samples/studio-preview.gif" alt="Studio style reel sample: orange italic captions and white scenes" width="100%"></a></td>
+  </tr>
+</table>
 
 `neon` and `canvas` are the same clip edited twice. So are `glow` and `studio`.
 
