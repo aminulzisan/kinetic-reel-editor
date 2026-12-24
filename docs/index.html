@@ -21,7 +21,11 @@
 {"@context":"https://schema.org","@graph":[
 {"@type":"SoftwareApplication","name":"Kinetic Reel Editor","applicationCategory":"MultimediaApplication","operatingSystem":"Linux, macOS, Windows (WSL)","description":"An AI agent skill that turns a talking video into a finished kinetic-typography reel with word-timed captions, text behind the speaker, 3D props, maps, sound effects and music.","url":"https://aminulzisan.github.io/kinetic-reel-editor/","downloadUrl":"https://github.com/aminulzisan/kinetic-reel-editor/releases/latest","softwareVersion":"1.1.0","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"aminulzisan","url":"https://github.com/aminulzisan"}},
 {"@type":"VideoObject","name":"English kinetic typography reel sample","description":"A 26-second English talking video edited with Kinetic Reel Editor.","thumbnailUrl":"https://aminulzisan.github.io/kinetic-reel-editor/samples/cooler-frame-1.jpg","contentUrl":"https://aminulzisan.github.io/kinetic-reel-editor/samples/cooler-reel.mp4","uploadDate":"2026-12-24T00:00:00Z","duration":"PT26S"},
-{"@type":"VideoObject","name":"Bangla kinetic typography reel sample","description":"A 49-second Bangla talking video edited with Kinetic Reel Editor.","thumbnailUrl":"https://aminulzisan.github.io/kinetic-reel-editor/samples/frame-1.jpg","contentUrl":"https://aminulzisan.github.io/kinetic-reel-editor/samples/english-for-editors.mp4","uploadDate":"2026-12-24T00:00:00Z","duration":"PT49S"}
+{"@type":"VideoObject","name":"Bangla kinetic typography reel sample","description":"A 49-second Bangla talking video edited with Kinetic Reel Editor.","thumbnailUrl":"https://aminulzisan.github.io/kinetic-reel-editor/samples/frame-1.jpg","contentUrl":"https://aminulzisan.github.io/kinetic-reel-editor/samples/english-for-editors.mp4","uploadDate":"2026-12-24T00:00:00Z","duration":"PT49S"},
+{"@type":"VideoObject","name":"Neon style reel sample","description":"A 41-second talking video edited in the neon style with Kinetic Reel Editor.","thumbnailUrl":"https://aminulzisan.github.io/kinetic-reel-editor/samples/neon-poster.jpg","contentUrl":"https://aminulzisan.github.io/kinetic-reel-editor/samples/neon-reel.mp4","uploadDate":"2026-12-24T00:00:00Z","duration":"PT41S"},
+{"@type":"VideoObject","name":"Canvas style reel sample","description":"A 41-second talking video edited in the canvas style with Kinetic Reel Editor.","thumbnailUrl":"https://aminulzisan.github.io/kinetic-reel-editor/samples/canvas-poster.jpg","contentUrl":"https://aminulzisan.github.io/kinetic-reel-editor/samples/canvas-reel.mp4","uploadDate":"2026-12-24T00:00:00Z","duration":"PT41S"},
+{"@type":"VideoObject","name":"Glow style reel sample","description":"A 23-second talking video edited in the glow style with Kinetic Reel Editor.","thumbnailUrl":"https://aminulzisan.github.io/kinetic-reel-editor/samples/glow-poster.jpg","contentUrl":"https://aminulzisan.github.io/kinetic-reel-editor/samples/glow-reel.mp4","uploadDate":"2026-12-24T00:00:00Z","duration":"PT23S"},
+{"@type":"VideoObject","name":"Studio style reel sample","description":"A 23-second talking video edited in the studio style with Kinetic Reel Editor.","thumbnailUrl":"https://aminulzisan.github.io/kinetic-reel-editor/samples/studio-poster.jpg","contentUrl":"https://aminulzisan.github.io/kinetic-reel-editor/samples/studio-reel.mp4","uploadDate":"2026-12-24T00:00:00Z","duration":"PT23S"}
 ]}
 </script>
 <style>
@@ -37,6 +41,7 @@ video{width:100%;aspect-ratio:9/16;border-radius:24px;background:#000;display:bl
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}.card p{color:var(--mut)}
 pre{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;overflow:auto;font-size:14px;margin:12px 0}
 .more{margin-top:64px}.more h2{margin-top:0}
+.reels{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.reel{padding:12px}.reel video{border-radius:10px;margin-bottom:14px}
 footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);color:var(--mut);font-size:15px}
 @media(max-width:760px){.hero{grid-template-columns:1fr;gap:32px}video{max-width:320px;margin:auto}}
 </style>
@@ -55,13 +60,12 @@ footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);color:v
 <video controls playsinline preload="metadata" poster="samples/frame-1.jpg" src="samples/english-for-editors.mp4" aria-label="Sample reel in Bangla, edited with Kinetic Reel Editor"></video>
 </section>
 <h2 id="styles">Five styles</h2>
-<div class="grid">
-<div class="card"><h3>Kinetic</h3><p>Big gradient words, 3D props and maps. For offers, lessons and ads.</p></div>
-<div class="card"><h3>Neon</h3><p>Dark violet room, glowing blue type and glass. For creators, AI and tech.</p></div>
-<div class="card"><h3>Glow</h3><p>Natural footage with lit yellow words and whip cuts. For places, food and vlogs.</p></div>
-<div class="card"><h3>Canvas</h3><p>A flat red or white world with list bars. For tips, tools and steps.</p></div>
-<div class="card"><h3>Studio</h3><p>Orange italic type and white scenes with big numbers. For advice and lessons.</p></div>
-<div class="card"><h3>Or let it choose</h3><p>Auto reads your footage and topic, then picks one and says why.</p></div>
+<p class="lead">Both videos above use Kinetic: big gradient words, 3D props and maps. Below, two clips are each edited in two more styles. Name the one you want, or let the skill pick from your footage and topic.</p>
+<div class="grid reels">
+<div class="card reel" id="neon"><video controls playsinline preload="none" poster="samples/neon-poster.jpg" src="samples/neon-reel.mp4" aria-label="Neon style reel sample: glowing blue captions in a violet room"></video><h3>Neon</h3><p>Dark violet room, glowing blue type and glass. For creators, AI and tech.</p></div>
+<div class="card reel" id="canvas"><video controls playsinline preload="none" poster="samples/canvas-poster.jpg" src="samples/canvas-reel.mp4" aria-label="Canvas style reel sample: bold type on red and white scenes with sound-wave bars"></video><h3>Canvas</h3><p>A flat red or white world with list bars. For tips, tools and steps.</p></div>
+<div class="card reel" id="glow"><video controls playsinline preload="none" poster="samples/glow-poster.jpg" src="samples/glow-reel.mp4" aria-label="Glow style reel sample: lit yellow words over natural footage"></video><h3>Glow</h3><p>Natural footage with lit yellow words and whip cuts. For places, food and vlogs.</p></div>
+<div class="card reel" id="studio"><video controls playsinline preload="none" poster="samples/studio-poster.jpg" src="samples/studio-reel.mp4" aria-label="Studio style reel sample: orange italic captions and white scenes"></video><h3>Studio</h3><p>Orange italic type and white scenes with big numbers. For advice and lessons.</p></div>
 </div>
 <h2>What it adds to your video</h2>
 <div class="grid">

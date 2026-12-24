@@ -25,7 +25,9 @@
 
 ## Samples
 
-Two talking videos, edited in the `kinetic` style. Click either one to watch it with sound.
+Six reels, covering all five styles. Click any of them to watch it with sound.
+
+### `kinetic`
 
 | English, 26 seconds | Bangla, 49 seconds |
 | :---: | :---: |
@@ -44,6 +46,14 @@ Two talking videos, edited in the `kinetic` style. Click either one to watch it 
 | <img src="docs/samples/frame-1.jpg" alt="Large caption tucked behind the speaker's head" width="230"> | <img src="docs/samples/frame-2.jpg" alt="3D object with an animated caption" width="230"> | <img src="docs/samples/frame-3.jpg" alt="3D briefcase dissolving into dust" width="230"> |
 | **Big hero words** | **Recoloured props** | **Red for negatives** |
 | <img src="docs/samples/frame-4.jpg" alt="English is a MUST headline above the speaker" width="230"> | <img src="docs/samples/frame-5.jpg" alt="3D calendar in the reel's accent colour" width="230"> | <img src="docs/samples/frame-6.jpg" alt="Red alert headline behind the speaker" width="230"> |
+
+### `neon`, `canvas`, `glow` and `studio`
+
+Two clips, each edited twice. The footage is the same, only the style changes.
+
+| `neon`, 41 seconds | `canvas`, 41 seconds | `glow`, 23 seconds | `studio`, 23 seconds |
+| :---: | :---: | :---: | :---: |
+| <a href="https://aminulzisan.github.io/kinetic-reel-editor/#neon"><img src="docs/samples/neon-preview.gif" alt="Neon style reel sample: glowing blue captions in a violet room" width="200"></a> | <a href="https://aminulzisan.github.io/kinetic-reel-editor/#canvas"><img src="docs/samples/canvas-preview.gif" alt="Canvas style reel sample: bold type on red and white scenes with sound-wave bars" width="200"></a> | <a href="https://aminulzisan.github.io/kinetic-reel-editor/#glow"><img src="docs/samples/glow-preview.gif" alt="Glow style reel sample: lit yellow words over natural footage" width="200"></a> | <a href="https://aminulzisan.github.io/kinetic-reel-editor/#studio"><img src="docs/samples/studio-preview.gif" alt="Studio style reel sample: orange italic captions and white scenes" width="200"></a> |
 
 ## Five styles
 
