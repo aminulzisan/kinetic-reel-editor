@@ -66,7 +66,7 @@ Tell the user the colour you chose and why, what you corrected, and anything you
 3. **New picture every 1.5-4 seconds**, about half speaker, half graphics. Leave one or two shots without text.
 4. **Pictures match meaning**, and negatives look negative: red, dust, slam.
 5. (kinetic) **Special animations stay special.** `rise` is the default; use `letters`, `slam`, `wipe` or `count` on about one headline in three.
-6. **Sound is automatic.** Every word, object and transition already has its effect.
+6. **Sound is automatic.** Every word, object and transition gets the best match from 61 bundled sounds, chosen for the style. A few emphasised words get their own (money, photo, comment, wrong). If the user has a folder of their own sound effects, run `python3 SKILL/scripts/sounds.py add FOLDER` once: those are used first and the library fills the gaps. `sounds.py list STYLE` shows the choices; change them with `sounds` in the plan.
 
 ## Colour
 

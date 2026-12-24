@@ -25,7 +25,7 @@
 
 ## Samples
 
-**New in 1.2.0:** the `aqua` style for courses, schools and services. [See what changed](CHANGELOG.md).
+**New in 1.3.0:** 61 modern sound effects, matched to each moment, and support for your own sound pack. [See what changed](CHANGELOG.md).
 
 Seven reels, covering all six styles. Click any of them to watch it with sound.
 
@@ -83,7 +83,7 @@ Name a style when you ask, or let the skill choose from your footage and topic. 
 - **Text behind the speaker.** The person is cut out of the shot so headlines can sit behind them.
 - **A picture for each idea.** 38 bundled 3D props, animated map routes, photo b-roll, list bars, glass panels, sound waves and more.
 - **Colour chosen for your video.** It reads the footage, topic or logo and picks an accent. Props, maps and transitions follow it.
-- **Sound included.** 32 effects matched to the motion, and a music bed for each style that dips under the voice.
+- **Sound included.** 61 modern effects, with the best one picked for each moment and style, and a music bed that dips under the voice. [Add your own sound pack](#use-your-own-sound-effects) with one command.
 - **It checks itself.** A review step scores pace and timing, and the renderer warns about covered faces and cut-off text.
 - **You stay in control.** The whole edit is one readable `plan.json` you or your agent can change.
 
@@ -143,6 +143,14 @@ The result is `job/final.mp4`. For a better edit, leave out `--render`, fix mish
 | `--srt captions.srt` | Use your captions instead of speech recognition |
 | `--tighten` | Cut dead air |
 | `--size 1920x1080` | Change the frame size (default is 1080x1920) |
+
+### Use your own sound effects
+
+```bash
+python3 scripts/sounds.py add path/to/folder
+```
+
+The editor then picks from your sounds first and fills any gaps from the bundled ones. Name the files after what they are, such as `Soft Air Whoosh.mp3`. Your pack stays on your computer. Check that its licence allows your use.
 
 ## How it works
 

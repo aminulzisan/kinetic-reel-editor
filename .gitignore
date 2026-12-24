@@ -5,3 +5,5 @@ __pycache__/
 reel_*/
 job/
 .DS_Store
+# your own sound packs stay private
+sfx-pack/

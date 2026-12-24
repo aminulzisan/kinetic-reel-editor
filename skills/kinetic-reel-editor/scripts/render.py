@@ -8,7 +8,7 @@ import argparse, http.server, json, math, mimetypes, os, re, shutil, subprocess,
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np, cv2
 from common import *
-import palette
+import palette, sounds
 
 VID = (".mp4", ".mov", ".webm", ".mkv", ".m4v")
 ROOTS = []
@@ -224,6 +224,10 @@ def mix(P, sfx, dur, base, work, out):
     if P.get("voiceover"): x = readwav(os.path.join(base, P["voiceover"]))[:N]; v[:len(x)] += x
     M += v * g.get("voice", 1); C = {}; last = {}
     for s in sfx:  # same sound twice within 45 ms = one sound
+        if s.get("path"):  # chosen from a sound pack by sounds.py
+            x = sounds.clip(s, C); i = int(s["start"] * sr); x = x[max(0, -i):]; i = max(0, i); n = min(len(x), N - i)
+            if n > 0: M[i:i + n] += x[:n] * s["gain"] * g.get("sfx", .46)
+            continue
         if s["t"] - last.get(s["name"], -1) < .045: continue
         last[s["name"]] = s["t"]; own = os.path.join(base, "sfx", s["name"] + ".wav"); p = own if os.path.exists(own) else f"{SKILL}/assets/sfx/{s['name']}.wav" if not os.path.exists(os.path.join(base, s["name"])) else os.path.join(base, s["name"])
         if not os.path.exists(p): log("warning: no sound called", s["name"]); continue
@@ -303,7 +307,7 @@ def main():
         for i in bad:
             with ProcessPoolExecutor(1) as ex: fs[i] = ex.submit(worker, jobs[i])
     segs = [f.result() for f in fs]
-    open(f"{work}/segs.txt", "w", encoding="utf-8").write("".join(f"file '{s}'\n" for s in segs)); mix(P, r["sfx"], dur, base, work, f"{work}/mix.wav")
+    open(f"{work}/segs.txt", "w", encoding="utf-8").write("".join(f"file '{s}'\n" for s in segs)); cues = sounds.arrange(P, r["sfx"], base); mix(P, cues, dur, base, work, f"{work}/mix.wav")
     run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", 0, "-i", f"{work}/segs.txt", "-ss", lo, "-t", hi - lo, "-i", f"{work}/mix.wav", "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", "-shortest", a.out])
-    json.dump(r["sfx"], open(f"{work}/sfx_used.json", "w", encoding="utf-8")); print(f"{a.out}  {probe(a.out)['duration']:.2f}s, {len(r['sfx'])} sound cues, rendered in {time.time()-t0:.0f}s")
+    json.dump(cues, open(f"{work}/sfx_used.json", "w", encoding="utf-8")); print(f"{a.out}  {probe(a.out)['duration']:.2f}s, {len(cues)} sound cues{sounds.about(cues)}, rendered in {time.time()-t0:.0f}s")
 if __name__ == "__main__": main()

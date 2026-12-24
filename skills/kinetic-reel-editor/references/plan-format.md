@@ -27,7 +27,8 @@ Only `scenes` is required (plus `source` for `talk`). Optional extras:
 - `theme.accent`: `auto`, a colour name or a hex value. `theme.mode`: `light` or `dark`. `theme.topic` and `theme.logo` guide `auto`. Exact overrides: `hi`, `lo` (text gradient on graphics), `fhi`, `flo` (on footage), `band`, `bg1`, `bg2`, `bg3`, `pill`, `alertPill`. `recolorProps: false` keeps props green.
 - `music`: `"none"`, or `{"file": "song.mp3", "from": 12}`.
 - `voiceover`: an audio file when there is no source video. `font`: a .ttf path or `{"hero": "x.ttf", "heroWeight": 800}`.
-- `sfx`: extra cues `[{"t": 4.2, "name": "impact", "gain": 0.8}]`. Names: tap tap_soft tick glint whoosh air riser reject accept scan dust impact bubble drop.
+- `sfx`: extra cues `[{"t": 4.2, "name": "impact", "gain": 0.8}]`. Names: tap tap_soft tick glint whoosh air riser reject accept scan dust impact bubble drop, or the name of any file in `assets/sounds` ("Glass Shatter").
+- `sounds`: how effects are chosen. Leave it out for the best automatic match. `"classic"`: only the original generated effects. `"library"`: ignore the user's own pack. `"path/to/folder"`: use that pack in this plan. For more control: `{"pack": "folder", "use": {"impact": "Deep Sub Boom", "whoosh": ["Silk Swish", "Soft Air Whoosh"], "tap": "classic"}, "avoid": ["Quick Cork Pop"], "meaning": false, "typing": false, "busy": true}`. `use` fixes the sound of a cue (a list takes turns), `meaning: false` stops sounds chosen from spoken words, `typing: false` keeps single key presses, `busy: true` keeps cues that would be dropped for being too close together.
 - `open`: `"none"` removes the opening flash. `watermark`: `{"text": "@name"}`. `uiLabels`: `["Like","Comment","Share"]` translated.
 
 ## Common scene fields

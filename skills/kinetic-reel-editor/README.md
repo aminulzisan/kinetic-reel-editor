@@ -17,4 +17,11 @@ python3 scripts/reel.py video.mp4 --lang en --style auto --render --out job
 ```
 You get an automatic cut in `job/final.mp4`. It is good; an AI or a person improving the plan makes it better, mostly by fixing misheard words.
 
+## Sound effects
+61 modern sounds are included, and the editor picks the best one for each moment. To use your own sound pack as well, run this once:
+```
+python3 scripts/sounds.py add path/to/folder
+```
+Your sounds are used first. Name the files after what they are, such as `Soft Air Whoosh.mp3`. Check that the pack's licence allows your use, and don't share its files.
+
 Works on Linux, macOS and Windows. On Windows, run the commands in Git Bash, and type `python` if `python3` is not found. See `assets/LICENSES.md` for licences. You are responsible for having the rights to the videos, photos and music you put in.

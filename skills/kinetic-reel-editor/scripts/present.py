@@ -129,6 +129,7 @@ def main():
         n = s["name"]; p = f"{SKILL}/assets/sfx/{n}.wav"
         if n not in D: D[n] = min(3.0, len(readwav(p)) / 8000) if os.path.exists(p) else .5
         s["d"] = D[n]
+        if s.get("path"): s.update(d=s["b"] - s["a"], t=max(0, s["start"]), name=s["label"])  # came from a sound pack
     voice = readwav(a.voice or a.video); from playwright.sync_api import sync_playwright
     A = dict(handle=a.handle, line1=a.line1, line2=a.line2, title=a.title, font=lambda f: "file:///" + f"{SKILL}/assets/fonts/{f}".replace(os.sep, "/").replace(" ", "%20"))
     lay, (px0, pps, bx, bp) = build(P, dur, voice, sfx, A)

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.0
+
+A modern sound library.
+
+- 61 new sound effects: whooshes, swishes, risers, pops, clicks, booms, bass drops, chimes, typing, camera, cash register, glass, paper and more. All are original and free to use in commercial videos
+- The editor picks the best sound for each moment by name, measured timing and loudness, and the style of the reel
+- Emphasised words such as money, photo, comment and wrong can get a sound that shows them, in English and Bangla
+- `sounds.py add FOLDER` makes the editor use your own sound pack first
+- Sounds that would crowd each other are left out
+- New `sounds` setting in the plan. Use `"classic"` for the effects from earlier versions
+
 ## 1.2.0
 
 A sixth style.

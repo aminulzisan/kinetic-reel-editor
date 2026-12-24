@@ -102,7 +102,7 @@ Pictures: `src` takes the user's images or a bundled `prop:`. Never redraw real 
 `dip` (neon default: blur through black), `whip` (glow: spinning blur), `flare` (over-exposed flash), `cut` (straight, good between tight and wide), `push` (canvas: the picture is pulled sideways), `defocus` (studio), `over` (aqua default: the next scene slides over), `dots`, `mosaic` and `shrink` (aqua). The kinetic ones also work. In glow, change it on every cut.
 
 ## Sound
-Every graphic brings its own sound and each style has its own two-part music bed. Extra cues for `"sfx": [{"t": 6.4, "name": "riseboom", "gain": 1}]`: type1-3 (keys), click, flick, blip, arp (three rising notes), bloop (box), zip, climb (five bubbles), ratchet (camera travel), swish, whip, flutter (shutter), clack (layer lands), bell (tile), scribble (marker), riseboom (chapter change). To use the user's own effect, put `sfx/<name>.wav` next to the plan.
+Every graphic brings its own sound and each style has its own two-part music bed. Extra cues for `"sfx": [{"t": 6.4, "name": "riseboom", "gain": 1}]`: type1-3 (keys), click, flick, blip, arp (three rising notes), bloop (box), zip, climb (five bubbles), ratchet (camera travel), swish, whip, flutter (shutter), clack (layer lands), bell (tile), scribble (marker), riseboom (chapter change). To replace one effect, put `sfx/<name>.wav` next to the plan. To use the user's whole sound pack, run `scripts/sounds.py add FOLDER`; files need descriptive names such as `Soft Air Whoosh.mp3`.
 
 ## Recipes
 **neon**: hook with `cards` or `lit` under the face, `scatter` for a confession, `panel` for who or what, `glassbar` for a promise, `orbit` for a short punch line, `giant` for a number, `wall` before the pay-off, `glassbox` for the question.

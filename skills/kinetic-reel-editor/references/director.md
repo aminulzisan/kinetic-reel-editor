@@ -81,7 +81,7 @@ Set on the outgoing scene. `orb`: a white glow blooms from the centre; use betwe
 
 ## 5. Sound
 
-Automatic: hero word = tap (two words, double tap); prop = glint; pill, scroll and press = tick; grid = rising tone then reject or accept; orb and slide = low whoosh; leak = air whoosh; tag = drop; dust = grain; blueprint = scan; opening = impact. Two beds at 112 BPM: `soft` (keys only) for the problem, `drive` (adds drums) for the solution. Set `music.switchAt` to the moment the message turns, where the first real reason or solution starts.
+Automatic. Each cue below is a role, and `scripts/sounds.py` picks the recording that fits it and the style, takes turns between similar ones, and drops cues that would crowd each other. Hero word = tap (two words, double tap); prop = glint; pill, scroll and press = tick; grid = rising tone then reject or accept; orb and slide = low whoosh; leak = air whoosh; tag = drop; dust = grain; blueprint = scan; opening = impact. Two beds at 112 BPM: `soft` (keys only) for the problem, `drive` (adds drums) for the solution. Set `music.switchAt` to the moment the message turns, where the first real reason or solution starts.
 
 ## 6. Measured values (for anyone extending the engine)
 
