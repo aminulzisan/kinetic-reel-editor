@@ -2,7 +2,7 @@
 
 Turns a talking video into a finished reel: big captions on the voice, text behind the speaker, 3D objects, maps, glow transitions, sound effects and music. The AI picks the style, colours, words, scenes and animations for each video.
 
-Five styles: **kinetic** (gradient words, 3D props), **neon** (dark, glowing blue, glass), **glow** (lit yellow vlog), **canvas** (flat motion-graphics world), **studio** (orange italics, white studio). Say "edit this in the neon style", or let it choose.
+Six styles: **kinetic** (gradient words, 3D props), **neon** (dark, glowing blue, glass), **glow** (lit yellow vlog), **canvas** (flat motion-graphics world), **studio** (orange italics, white studio), **aqua** (cool teal, bold white captions, airy white scenes). Say "edit this in the neon style", or let it choose.
 
 ## Use it with Claude
 Add the `.skill` file to your skills, then send a video and say "edit this". Claude needs code execution with network access turned on.

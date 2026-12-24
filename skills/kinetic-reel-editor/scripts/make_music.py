@@ -82,6 +82,17 @@ def pluck(m, d=.6, br=6): t = T_(d); f = hz(m); return sum(np.sin(2*np.pi*f*k*t)
 def mallet(m, d=.7): t = T_(d); f = hz(m); return (np.sin(2*np.pi*f*t)*np.exp(-t*7) + .35*np.sin(2*np.pi*f*3.93*t)*np.exp(-t*26)) * np.minimum(1, t/.002)
 def piano(m, d=2.4): t = T_(d); f = hz(m); return sum(np.sin(2*np.pi*f*k*np.sqrt(1 + .0004*k*k)*t) / k ** 1.5 * np.exp(-t*(1.4 + k*.9)) for k in range(1, 9)) * np.minimum(1, t/.003) * np.minimum(1, (d - t)/.05)
 def stab(ms, d=.22): t = T_(d); return sum(np.sign(np.sin(2*np.pi*hz(m)*t)) * .5 + np.sin(2*np.pi*hz(m)*t) for m in ms) / len(ms) * np.exp(-t*16) * np.minimum(1, t/.002)
+# aqua: 110, bright glassy plucks, clean and optimistic. Fmaj9 C(add9) G6 Am7
+b = Bed(110)
+for bar, (r, ch) in enumerate([(41, [60, 64, 67, 69]), (48, [60, 62, 67, 71]), (43, [59, 62, 67, 69]), (45, [60, 64, 67, 72])] * 2):
+    o = bar * 4; b.put("pad", pad([r + 12] + ch, 4 * b.B + .6), o, .11)
+    for k, (bt, i) in enumerate(((0, 0), (.5, 2), (1, 3), (1.75, 1), (2.5, 2), (3, 3), (3.5, 1))): b.put("plk", pluck(ch[(i + bar // 4) % 4] + 12, .7, 4), o + bt, .15 * (1 if k in (0, 4) else .7), [-.4, .35, -.1, .45, -.3, .15, 0][k])
+    for bt, i in ((0, 3), (1.5, 2), (2.75, 3)): b.put("mal", mallet(ch[i] + 24, .8), o + bt, .06, .3 if bt else -.3)
+    for bt in range(4):
+        b.put("kick", kick(.28, 48, 120, 12), o + bt, .52 if bt in (0, 2) else .34); b.put("hat", hat(80), o + bt + .5, .045, .25)
+        if bt in (1, 3): b.put("clap", clap(), o + bt, .085, -.08)
+    for bt, d in ((0, .9), (1.5, .4), (2.5, .8)): b.put("bass", sub(r, d * b.B * 1.4, 1.4, 2.2), o + bt, .20)
+b.reverb("plk", .16); b.reverb("mal", .22, 1.4); b.duck("pad", range(32), .45); b.save("aqua_a", {"plk": 1, "pad": 1, "mal": 1, "hat": .5}); b.save("aqua_b", {"plk": .95, "pad": .85, "mal": 1, "kick": .85, "hat": 1, "clap": 1, "bass": .85})
 # neon: 120, warm keys, soft four-on-the-floor. Dm9 Bbmaj7 F C
 b = Bed(120)
 for bar in range(8):

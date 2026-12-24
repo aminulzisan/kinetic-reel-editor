@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""direct.py work/analysis.json --out plan.json [--accent auto] [--photos dir] [--logo logo.png] [--topic "..."] [--home Bangladesh] [--mode light|dark] [--style auto|kinetic|neon|glow|canvas|studio]
+"""direct.py work/analysis.json --out plan.json [--accent auto] [--photos dir] [--logo logo.png] [--topic "..."] [--home Bangladesh] [--mode light|dark] [--style auto|kinetic|neon|glow|canvas|studio|aqua]
 The director. Reads the timed transcript and plans the whole edit: which words to put on screen, which scene
 suits each phrase, which prop, animation, position and transition. Prints one line per scene with the reason.
 Treat the result as a strong first cut: then fix spelling, sharpen headlines and swap anything you can beat."""
@@ -9,7 +9,7 @@ from common import *
 from lexicon import *
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-ap.add_argument("analysis"); ap.add_argument("--clips", help="clips.json from tighten.py"); ap.add_argument("--out", default="plan.json"); ap.add_argument("--accent"); ap.add_argument("--style", default="kinetic", choices=["auto", "kinetic", "neon", "glow", "canvas", "studio"]); ap.add_argument("--mode"); ap.add_argument("--photos"); ap.add_argument("--logo"); ap.add_argument("--topic", default=""); ap.add_argument("--home"); ap.add_argument("--size", default="1080x1920"); ap.add_argument("--music", default="auto"); ap.add_argument("--fix", default="", help='spelling fixes: "wrong=right; two words=right; filler="'); a = ap.parse_args()
+ap.add_argument("analysis"); ap.add_argument("--clips", help="clips.json from tighten.py"); ap.add_argument("--out", default="plan.json"); ap.add_argument("--accent"); ap.add_argument("--style", default="kinetic", choices=["auto", "kinetic", "neon", "glow", "canvas", "studio", "aqua"]); ap.add_argument("--mode"); ap.add_argument("--photos"); ap.add_argument("--logo"); ap.add_argument("--topic", default=""); ap.add_argument("--home"); ap.add_argument("--size", default="1080x1920"); ap.add_argument("--music", default="auto"); ap.add_argument("--fix", default="", help='spelling fixes: "wrong=right; two words=right; filler="'); a = ap.parse_args()
 A = json.load(open(a.analysis, encoding="utf-8")); T = json.load(open(a.clips, encoding="utf-8")) if a.clips else None
 W = [w for w in (T or A)["words"] if w["w"].strip()]; W or die("no words in the analysis: the clip has no speech, so write the plan by hand"); dur = (T or A)["duration"]; cuts = (T or A).get("cuts", []); OW, OH = map(int, a.size.split("x")); base = os.path.dirname(os.path.abspath(a.out)); home = a.home or HOME.get(A.get("lang"))
 def fix(W, rules):
@@ -221,5 +221,5 @@ if a.accent == "auto":
 Z = {"source": os.path.relpath(A["video"], base), **({"style": style} if style != "kinetic" else {}), "clips": clips, "size": [OW, OH], "theme": theme, "music": {"file": a.music, "switchAt": round(turn, 1)} if a.music != "none" else "none", "scenes": S}
 if crop: Z["crop"] = crop
 json.dump(Z, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-for s, w in log_: h = (s.get("captions") or [{}])[0].get("hero") or s.get("title") or s; print(f"{s['start']:6.2f}-{s['end']:5.2f} {s['type']:<9} {(' '.join(x[0] for x in h.get('words', [])) or '-')[:22]:<22} {h.get('anim',''):<8} -> {s.get('transition','end'):<6} {w}")
+for s, w in log_: h = (s.get("captions") or [{}])[0].get("hero") or s.get("title") or s.get("box") or s.get("big") or s.get("name") or s.get("top") or s; print(f"{s['start']:6.2f}-{s['end']:5.2f} {s['type']:<9} {(' '.join(x[0] for x in h.get('words', [])) or '-')[:22]:<22} {h.get('anim',''):<8} -> {s.get('transition','end'):<6} {w}")
 g = sum(s["end"] - s["start"] for s in S if s["type"] == "talk") / S[-1]["end"]; print(f"\n{a.out}: {len(S)} scenes, speaker on screen {g:.0%}, music turns at {turn:.1f}s\nNow run review.py, then read every headline aloud and fix spelling.")

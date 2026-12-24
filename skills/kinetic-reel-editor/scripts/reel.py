@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""reel.py video.mp4 [--lang bn] [--style kinetic|neon|glow|canvas|studio|auto] [--accent auto] [--photos dir] [--logo logo.png] [--fix "wrong=right; ..."] [--script script.txt] [--srt captions.srt] [--tighten] [--render]
+"""reel.py video.mp4 [--lang bn] [--style kinetic|neon|glow|canvas|studio|aqua|auto] [--accent auto] [--photos dir] [--logo logo.png] [--fix "wrong=right; ..."] [--script script.txt] [--srt captions.srt] [--tighten] [--render]
 One command from raw video to a planned edit. Without --render it stops at a contact sheet so you can improve the plan
 first; that is where an edit goes from good to great. Everything lands in ./reel_<name>/ (change with --out)."""
 import argparse, os, subprocess, sys

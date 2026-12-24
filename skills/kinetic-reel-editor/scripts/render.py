@@ -24,8 +24,8 @@ def serve():
 url = lambda p: "/" + urllib.parse.quote(os.path.realpath(p).replace(os.sep, "/").lstrip("/"))
 
 GRADE = "eq=contrast=1.07:saturation=1.14:brightness=0.012,unsharp=5:5:0.35"
-GRADES = {"neon": "eq=contrast=1.12:saturation=1.06:brightness=-0.01,colorbalance=rs=-.03:bs=.07:bm=.04,unsharp=5:5:0.45", "glow": "eq=contrast=1.10:saturation=1.24:brightness=0.02,unsharp=5:5:0.45", "canvas": "eq=contrast=1.10:saturation=1.12:brightness=0.0,unsharp=5:5:0.45", "studio": "eq=contrast=1.15:saturation=0.94:brightness=-0.015,unsharp=5:5:0.55"}
-MATTE_STYLES = ("neon", "canvas", "studio")
+GRADES = {"neon": "eq=contrast=1.12:saturation=1.06:brightness=-0.01,colorbalance=rs=-.03:bs=.07:bm=.04,unsharp=5:5:0.45", "glow": "eq=contrast=1.10:saturation=1.24:brightness=0.02,unsharp=5:5:0.45", "canvas": "eq=contrast=1.10:saturation=1.12:brightness=0.0,unsharp=5:5:0.45", "aqua": "eq=contrast=1.05:saturation=0.86:brightness=0.035,colorbalance=rs=-.05:gs=.01:bs=.04:rm=-.02:bm=.02:rh=-.03:bh=.03,unsharp=5:5:0.5", "studio": "eq=contrast=1.15:saturation=0.94:brightness=-0.015,unsharp=5:5:0.55"}
+MATTE_STYLES = ("neon", "canvas", "studio", "aqua")
 def prep_source(P, base, work):
     """apply clips + crop + grade once, then keep only the frames the talk scenes need"""
     W, H = P["size"]; fps = P["fps"]; src = P.get("source")
@@ -133,6 +133,7 @@ def assets(P, base, work):
             if not os.path.exists(p): die(f"no bundled prop '{r[5:]}'. Available: " + ", ".join(sorted(f[:-5] for f in os.listdir(f'{SKILL}/assets/props') if f.endswith('.webp'))))
             if r[5:] not in palette.KEEP_COLOR and P["_theme"].get("recolorProps", True) and palette.dh(P["_theme"]["hue"], 140) > 12:
                 q = f"{work}/prop_{r[5:]}_{sha(P['_theme']['hue'], P['_theme']['lo'])}.webp"; os.path.exists(q) or palette.recolor_prop(p, q, P["_theme"]["hue"], P["_theme"]["lo"]); p = q
+        elif r.startswith("scene:"): p = f"{SKILL}/assets/scenes/{r[6:]}.jpg"
         else: p = os.path.join(base, r)
         if not os.path.exists(p): die(f"file not found: {r}")
         if p.lower().endswith(VID):
@@ -147,7 +148,11 @@ def assets(P, base, work):
         for p in s.get("posts", []) + ([s["post"]] if "post" in s else []): add(p["image"]); add(p.get("avatar"))
         if s["type"] == "blueprint": add(s["src"]); add(s["src"] + "#sketch"); add((s.get("person") or s.get("pop") or {}).get("src"))
         if s["type"] == "photo": add(s["src"])
-        if s["type"] in ("orbit", "panel", "studio"): add(s.get("src"))
+        if s["type"] in ("orbit", "panel", "studio", "clean"): add(s.get("src"))
+        if s["type"] == "scenic": add("scene:" + s.get("view", "garden")); [add(c["src"]) for c in s.get("cards", [])]
+        if s["type"] in ("clean", "scenic"): add(s.get("obj"))
+        if s["type"] == "clean": [add(c[0]) for c in s.get("corners", [])]
+        for c in s.get("captions", []): add(c.get("icon"))
         for x in s.get("items", []) + s.get("tiles", []) + [y for e in s.get("elements", []) for y in e.get("items", [])]:
             if isinstance(x, dict): add(x.get("src"))
         for x in s.get("stops", []): add(x.get("src")); [add(y) for y in x.get("swap", [])]
@@ -155,7 +160,7 @@ def assets(P, base, work):
         add(s.get("icon")); [add(e["src"]) for e in s.get("elements", []) if e.get("src")]
     P["_assets"] = A; P["_broll"] = B
 
-REQ = {"talk": [], "photo": ["src"], "plain": [], "grid": ["images"], "props": ["items"], "map": ["from", "to"], "phone": ["posts"], "cta": ["post"], "blueprint": ["src"], "orbit": [], "wall": ["items"], "panel": [], "world": ["stops"], "wave": [], "studio": []}
+REQ = {"talk": [], "photo": ["src"], "plain": [], "grid": ["images"], "props": ["items"], "map": ["from", "to"], "phone": ["posts"], "cta": ["post"], "blueprint": ["src"], "orbit": [], "wall": ["items"], "panel": [], "world": ["stops"], "wave": [], "studio": [], "clean": [], "scenic": []}
 def validate(P):
     S = P.get("scenes") or die("plan has no scenes"); t = 0
     for i, s in enumerate(S):
@@ -184,21 +189,29 @@ def open_page(pw, base, P):
     g.goto(base + url(f"{SKILL}/engine/stage.html")); r = g.evaluate("p=>init(p)", P)
     if errs or r.get("errors"): die("\n".join(errs + r.get("errors", [])))
     return b, g, g.context.new_cdp_session(g), r
-def shot(g, cdp, t, q=94):
+def shot(g, cdp, t, q=94, tries=6):
     import base64
     g.evaluate("t=>renderAt(t)", t)
-    for k in range(6):  # a busy computer can fail to capture; the frame is the same on every try
+    for k in range(tries):  # a busy computer can fail to capture; the frame is the same on every try
         try: return base64.b64decode(cdp.send("Page.captureScreenshot", {"format": "jpeg", "quality": q, "optimizeForSpeed": True})["data"])
-        except Exception:
-            if k == 5: raise
-            log(f"  retrying frame at {t:.2f}s"); time.sleep(.5 * (k + 1))
+        except Exception as e:
+            if k == tries - 1: raise
+            log(f"  retrying frame at {t:.2f}s ({str(e).splitlines()[0][:90]})"); time.sleep(.5 * (k + 1))
 def worker(a):
     P, roots, f0, f1, out = a; ROOTS[:] = roots; base = serve(); from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
         b, g, cdp, _ = open_page(pw, base, P); fps = P["fps"]
         ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "image2pipe", "-c:v", "mjpeg", "-framerate", str(fps), "-i", "-", "-vf", "scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", str(P.get("crf", 17)), "-g", str(fps), "-threads", "2", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", out], stdin=subprocess.PIPE); t0 = time.time()
         for k, f in enumerate(range(f0, f1)):
-            ff.stdin.write(shot(g, cdp, f / fps))
+            for again in range(4):  # when a frame keeps failing, a fresh browser carries on from the same frame
+                try: j = shot(g, cdp, f / fps, tries=3); break
+                except Exception:
+                    if again == 3: raise
+                    log(f"  reopening the browser at {f / fps:.2f}s")
+                    try: b.close()
+                    except Exception: pass
+                    time.sleep(2 + 3 * again); b, g, cdp, _ = open_page(pw, base, P)
+            ff.stdin.write(j)
             if k % 60 == 59: log(f"  part {os.path.basename(out)}: {k+1}/{f1-f0} frames, {(k+1)/(time.time()-t0):.1f} fps")
         ff.stdin.close(); ff.wait(); b.close()
     return out
@@ -223,7 +236,7 @@ def mix(P, sfx, dur, base, work, out):
         for i, q in enumerate(e): z = min(1, q / .08); a = a + (z - a) * (.35 if z > a else .035); d[i] = a
         duck = np.interp(np.arange(N), np.arange(len(d)) * k, 1 - .42 * d)[:, None].astype(np.float32); loop = lambda x: np.tile(x, (math.ceil(N / len(x)), 1))[:N]
         if mu.get("file", "auto") == "auto":
-            st = P.get("style", "kinetic"); pair = ("soft", "drive") if st == "kinetic" else (st + "_a", st + "_b"); BPMS = {"neon": 120, "glow": 100, "canvas": 113, "studio": 96}
+            st = P.get("style", "kinetic"); pair = ("soft", "drive") if st == "kinetic" else (st + "_a", st + "_b"); BPMS = {"neon": 120, "glow": 100, "canvas": 113, "studio": 96, "aqua": 110}
             A, B = (loop(readwav(f"{SKILL}/assets/music/{n}." + ("flac" if st == "kinetic" else "ogg"))) for n in pair); bar = 4 * 60 / BPMS.get(st, 112); sw = mu.get("switchAt", dur * .5); sw = round(sw / bar) * bar; w = np.clip((np.arange(N) / sr - sw) / .06, 0, 1)[:, None].astype(np.float32); X = A * (1 - w) * .9 + B * w
         else: x = readwav(os.path.join(base, mu["file"]))[int(mu.get("from", 0) * sr):]; X = loop(x) * (.11 / (np.sqrt((x ** 2).mean()) + 1e-6))
         f = np.clip(np.arange(N) / sr / .15, 0, 1) * np.clip((dur - np.arange(N) / sr) / 1.0, 0, 1); M += X * duck * f[:, None].astype(np.float32) * g.get("music", .13) * mu.get("gain", 1)

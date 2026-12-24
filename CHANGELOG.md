@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.0
+
+A sixth style.
+
+- New style: `aqua`, with a cool teal room, bold white captions that rise in softly, and airy white scenes
+- New full-screen scenes: `clean` (label, big line, counting number or picture card) and `scenic` (garden and window sets)
+- New graphics: camera brackets, words on the wall behind the speaker, line graph and map cards, small picture cards, flying papers and a hand cursor
+- New transitions: `over`, `dots`, `mosaic` and `shrink`
+- `present.py` puts a finished reel inside a presentation frame with its own moving timeline
+- `--style auto` can choose `aqua` for courses, schools and services
+- When the browser keeps failing to capture a frame, the render reopens it and carries on instead of stopping
+
 ## 1.1.1
 
 Windows support and steadier rendering.

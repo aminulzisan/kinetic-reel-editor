@@ -52,7 +52,7 @@ def review_style():
     for x, y, z in zip(use, use[1:], use[2:]):
         if x == y == z: tip.append(f"'{x}' three scenes in a row: change one"); break
     sp = sum(s["end"] - s["start"] for s in S if s["type"] == "talk") / end
-    if st in ("neon", "canvas", "studio") and not .4 <= sp <= .85: tip.append(f"speaker is on screen {sp:.0%} of the time: 45-80% suits this style")
+    if st in ("neon", "canvas", "studio", "aqua") and not .4 <= sp <= .85: tip.append(f"speaker is on screen {sp:.0%} of the time: 45-80% suits this style")
     score = max(0, 100 - 9 * len(bad) - 3 * len(tip)); [print("FIX      ", b) for b in bad]; [print("CONSIDER ", t) for t in tip]; print(f"\nscore {score}/100   style {st}   scenes {len(S)}   average {end/len(S):.1f}s   speaker {sp:.0%}   graphics {dict(Counter(use))}"); sys.exit(0 if not bad else 2)
 if P.get("style", "kinetic") != "kinetic": review_style()
 H = []; anims = []

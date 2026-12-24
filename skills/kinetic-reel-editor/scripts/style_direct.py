@@ -1,4 +1,4 @@
-"""The director's playbook for the style packs (neon, glow, canvas, studio). Used by direct.py --style.
+"""The director's playbook for the style packs (neon, glow, canvas, studio, aqua). Used by direct.py --style.
 It keeps nearly every spoken word on screen, as these styles do, and rotates each style's own graphics so that
 no two neighbouring shots use the same idea."""
 import re
@@ -8,7 +8,7 @@ from collections import Counter
 SERIOUS = re.compile(r"\b(die|dying|death|afraid|god|faith|grief|pray\w*|regret|forgive\w*|struggle\w*|cancer|funeral)\b|মৃত্যু|আল্লাহ", re.I)
 def choose_style(foot, mode, text, seconds, has_props):
     """a fair default when nobody asked for a style: footage first, then the subject"""
-    t = text.lower(); s = {"neon": 0., "glow": 0., "canvas": 0., "studio": 0., "kinetic": .15}; why = {k: [] for k in s}
+    t = text.lower(); s = {"neon": 0., "glow": 0., "canvas": 0., "studio": 0., "aqua": 0., "kinetic": .15}; why = {k: [] for k in s}
     def add(k, v, w): s[k] += v; why[k].append(w)
     L = foot.get("brightness", .5); C = foot.get("colourfulness", .05)
     if L < .33: add("neon", .7, "dark room"); add("studio", .45, "dark room")
@@ -18,6 +18,7 @@ def choose_style(foot, mode, text, seconds, has_props):
     if re.search(r"\b(ai|software|app|creator|content|edit\w*|brand|growth|algorithm|followers|crypto|code|coding|startup)\b", t): add("neon", .5, "online or tech topic")
     if re.search(r"\b(tips?|steps?|\w+ ways|tools?|shortcut\w*|features?|tutorial|how to|(two|three|four|five|six|seven|ten|[2-9]|10) (websites|apps|tips|tools|things you|steps|ways|mistakes|rules|reasons))\b", t) or (re.search(r"\bfirst\b", t) and re.search(r"\bsecond\b", t)): add("canvas", .65, "a list of tips or features"); add("studio", .25, "points to count through")
     if re.search(r"\b(advice|lesson|mindset|learn|mistake\w*|discipline|success|career|business|invest\w*)\b|শেখ|ব্যবসা", t): add("studio", .5, "advice or a lesson")
+    if re.search(r"\b(universit\w*|colleges?|degrees?|diplomas?|courses?|students?|stud(y|ying)|scholarships?|visas?|admissions?|exams?|clinics?|healthcare|patients?|recruit\w*)\b|বিশ্ববিদ্যালয়|ভর্তি", t): add("aqua", .7, "a course, a school or a professional service")
     if len(re.findall(r"[^\W\d_a-zA-Z\u00c0-\u024f]", text)) > len(text) * .3: add("kinetic", .5, "its lettering is drawn for this script")
     if re.search(SERIOUS, t): add("studio", .6, "a serious personal story, so the calmest style")
     if has_props > 3: add("canvas", .2, "many objects to show")
@@ -118,6 +119,28 @@ def plan(style, F, bounds, H):
                 if len(C) > 1 and used["bars"] < 2 and k and all(len(show(c["_a"]["ws"])) < 22 for c in C): E = [{"type": "bars", "at": r2(a + .1), "numbers": False, "items": [[show(c["_a"]["ws"]).capitalize(), c["at"]] for c in C]}]; C = []; used["bars"] += 1; why = "list bars"
                 elif p: E = [{"type": "popup", "at": r2(f["hero"][0]["s"] - .05), "src": p, "depth": True, "y": .17, "w": .36}]; why = f"{p} flies up in a tile"
                 talk(k, C, E); why = why or "caption"
+        elif style == "aqua":
+            C = caps(f, b); num = re.sub(r"[^0-9.,]", "", show(f["hero"])).strip(".,") if f["num"] else ""; hw = f["hero"]; i = f["ws"].index(hw[0]); pre, post = f["ws"][:i][-4:], f["ws"][i + len(hw):][:3]; hl = show(hw); scr = room and d > 1.3 and len(hl) <= 16
+            hwords = W(hw); lead = {"lead": W(pre)} if pre else {}; tr = ["over", "dots", "mosaic"][used["cut"] % 3]
+            if scr and re.fullmatch(r"\d{1,6}", num) and num not in ("19", "20") and not re.fullmatch(r"(19|20)\d\d", num) and b - hw[0]["s"] > .9:
+                rest = [w for w in hw if not re.search(r"\d", w["w"])] + post; scene(k, "clean", mode="big", **lead, big={"count": [0, int(num)], "at": r2(hw[0]["s"] - .05), "dur": round(min(.7, b - hw[0]["s"] - .5), 2)}, size=236); p = prop(f); p and S[-1].update(obj=p, objAt=r2(a + .15)); why = f"the number {num} counts up"
+                if rest: S[-1]["sub"] = W(rest[:3])
+            elif scr and 4 <= n <= 7 and ch <= 34 and used["scenic"] < 2 and k - used["scenic_at"] > 4 and k > 1:
+                g = chunk_even(f["ws"], 2); view = ["garden", "window"][used["scenic"] % 2]; used["scenic"] += 1; used["scenic_at"] = k; scene(k, "scenic", view=view, top=W(g[0])); p = prop(f); p and S[-1].update(obj=p, objAt=r2(a + .2), objSize=.44)
+                if len(g) > 1: S[-1]["bottom"] = W(g[1])
+                why = f"the line stands in the {view}"
+            elif scr and (f["props"] or used["clean"] < N / 4):
+                p = prop(f); m = ["box", "card", "big"][used["clean"] % 3] if p else ["box", "big"][used["clean"] % 2]; used["clean"] += 1; why = f"white scene, {m}" + (f", object {p}" if p else "")
+                if m == "box": scene(k, "clean", mode="box", **lead, box={**hwords, "hold": hw[0]["s"] - a > .6}); post and S[-1].update(tail=W(post)); p and S[-1].update(obj=p, objAt=r2(hw[0]["s"] + .25))
+                elif m == "card" and not post: scene(k, "clean", mode="card", **lead, name=hwords, src=p, cardAt=r2(a + .15))
+                else: scene(k, "clean", mode="big", **lead, big=hwords); post and S[-1].update(sub=W(post)); p and S[-1].update(obj=p, objAt=r2(a + .15))
+            else:
+                E = []
+                if len(f["props"]) > 1 and d > 1.6: E = [{"type": "minicards", "at": r2(hw[0]["s"] - .1), "items": [{"src": "prop:" + q, "text": q.capitalize(), "at": r2(hw[0]["s"] - .1 + j * .3)} for j, q in enumerate(f["props"][:3])]}] if all(re.search(r"\b" + q, f["txt"], re.I) for q in f["props"][:3]) else []
+                if E: C = []; why = "a picture card for each thing named"
+                elif k == 0 or (used["talk"] % 3 == 2 and len(hl) <= 12): E = [{"type": "focus", "at": r2(hw[0]["s"] - .1)}] + ([{"type": "behind", "at": r2(hw[0]["s"] - .03), "words": hwords["words"], "depth": True}] if k and len(hl) <= 12 else []); why = "camera brackets lock on to the speaker"
+                used["talk"] += 1; talk(k, C, E); why = why or "caption"
+            if not last: S[-1]["transition"] = tr if S[-1]["type"] != "talk" or used["cut"] % 2 else "over"; used["cut"] += 1
         else:  # studio
             C = caps(f, b); num = re.sub(r"[^0-9০-৯.,%$€£]", "", show(f["hero"])) if f["num"] else ""
             if room and d > 1.4 and (f["props"] or num or used["studio"] < N / 4):

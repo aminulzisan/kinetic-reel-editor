@@ -1,6 +1,6 @@
 # Style packs
 
-Five looks share one engine. Set `"style"` at the top of the plan. Everything in `plan-format.md` still works in every style; this file covers what the four newer packs add.
+Six looks share one engine. Set `"style"` at the top of the plan. Everything in `plan-format.md` still works in every style; this file covers what the five newer packs add.
 
 | style | look | fonts | best for |
 |---|---|---|---|
@@ -9,8 +9,9 @@ Five looks share one engine. Set `"style"` at the top of the plan. Everything in
 | `glow` | natural footage, lit yellow words in swinging boxes, whip cuts | Barlow Condensed, Inter Italic, Allura | places, food, events, vlogs, products |
 | `canvas` | flat red or white world the camera travels through, purple list bars | Anybody, Inter, Jost | tips, tools, features, step lists |
 | `studio` | orange-red italic type on dim footage, white studio wall with big numbers | Arimo Italic, Pinyon Script | advice, lessons, numbered points |
+| `aqua` | cool teal room, bold white captions, airy white scenes, a sunlit garden and window | Montserrat, Jost | courses, schools, services, professional advice |
 
-Contents: Choosing · Plan basics · Captions per style · Graphics on footage · Full-screen scenes · Transitions · Sound · Recipes
+Contents: Choosing · Plan basics · Captions per style · Graphics on footage · Full-screen scenes · Transitions · Sound · Recipes · The frame
 
 ## Choosing
 The user's words win ("the yellow one", "like the dark neon edit", or a reference video you can look at). If they give no hint, run with `--style auto`: it reads brightness, colour and topic, prints its reasons, and you may overrule it. Stay in one style for the whole video. Mixing looks like a mistake.
@@ -26,13 +27,14 @@ Colour: each pack has a signature hue. `"theme": {"accent": "teal"}`, a hex valu
 ```
 - These styles show nearly every spoken word: `lead` is the run-up, `hero` the one to three words that matter, `tail` the rest. Give each word its spoken time. Split long sentences into two captions with `out` on the first.
 - **Leave `y` out on speaker shots.** Captions, glass, bars and popups then sit just below the chin, found from the footage. `"y": "head"` with `"depth": true` tucks text behind the head.
-- `neon`, `canvas` and `studio` relight the room behind the speaker. `"grade": false` on a scene switches that off. `zoom: [from, to]`: alternate wide (1-1.1) and tight (1.18-1.3) between neighbouring shots; that is what makes a single take feel like several cameras.
+- `neon`, `canvas`, `studio` and `aqua` relight the room behind the speaker. `"grade": false` on a scene switches that off. `zoom: [from, to]`: alternate wide (1-1.1) and tight (1.18-1.3) between neighbouring shots; that is what makes a single take feel like several cameras.
 
 ## Captions per style
 - **neon**: lead letters drop in one by one, hero letters light up left to right.
 - **glow**: `"frame"`: `box` (swinging lit box), `rules` (lines grow from the word), `corners`, or none. `hero.font`: `tall`, `bold`, `sans`. `lead.font: "script"` with `"inline": true` gives *And* **Robotics** on one line. `tone: "accent"` makes a lead or tail yellow. Rotate the frames; never the same one three times.
 - **canvas**: short captions run on one line with the hero in colour. `"inline": false` stacks them with the wide font.
 - **studio**: wipes in left to right, then a glint runs through the hero.
+- **aqua**: every letter rises softly into place and is the right letter from its first frame. A thin `lead` sits above a big bold `hero`. Extras on a caption: `"wipe": true` (the hero is uncovered left to right), `"sparkle": true`, `"icon": "prop:clock"` beside the lead, `"dots": true` (small lights around the hero), `"tail": {"words": [...], "font": "light"}`. Use one extra on about every third caption.
 
 ## Graphics on footage (`elements`, all take `at` and `out`)
 ```json
@@ -53,6 +55,21 @@ Colour: each pack has a signature hue. `"theme": {"accent": "teal"}`, a hex valu
 - `bars`: `numbers: false` drops "1.", `unfold: "each"` opens each bar when spoken. `active` keeps one sharp and blurs the others, for returning to a list.
 - `popup`: `bare: true` shows a cut-out without the tile. With `depth: true` and `y` about 0.15 it hangs behind the head.
 
+**aqua only**
+```json
+{"type": "focus", "at": 0.4, "out": 2.2}
+{"type": "behind", "at": 5.0, "words": [["Business", 5.0], ["strategy", 5.4]], "depth": true}
+{"type": "ring", "at": 0.5}
+{"type": "glowcard", "at": 7.0, "kind": "graph", "points": [[0, 0.1], [0.35, 0.3], [0.7, 0.55], [1, 0.9]], "labels": ["Start", "Finish"], "marks": [{"at": 7.6, "i": 2, "text": "Level 3", "gold": true}]}
+{"type": "glowcard", "at": 7.0, "kind": "map", "from": [51.5, -0.1], "fromText": "UK", "marks": [{"at": 7.8, "ll": [3.1, 101.7], "text": "Malaysia"}]}
+{"type": "minicards", "at": 9.0, "items": [{"src": "prop:books", "text": "Books", "at": 9.0}, {"src": "prop:laptop", "text": "Laptop", "at": 9.4}]}
+{"type": "fly", "at": 2.7, "n": 2}
+{"type": "hand", "path": [[1.0, 0.9, 0.9], [1.6, 0.5, 0.6, 1]]}
+```
+- `focus`: camera brackets lock on to the face. `behind`: big words on the wall, partly hidden by the hair. Keep them to 12 letters or so.
+- `glowcard`: a lit card with a line graph or a map. `points` are `[x, y]` from 0 to 1 and a mark sits on point `i`. Only show levels and places the speaker says. `title` takes `[["Text", at]]`.
+- `fly`: sheets of paper cross the picture. Keep them away from the moment a word appears. `hand`: a cursor that travels along `[time, x, y, click]`.
+
 ## Full-screen scenes
 ```json
 {"type": "orbit", "start": 9, "end": 11, "words": [["scene", 9.3]], "closeAt": 10.3, "src": "prop:cooler"}
@@ -65,6 +82,14 @@ Colour: each pack has a signature hue. `"theme": {"accent": "teal"}`, a hex valu
 {"type": "wave", "start": 11, "end": 14.5, "words": [["Sound", 12.3], ["design", 12.6]], "text2": "Second line", "swapAt": 13.6}
 {"type": "studio", "start": 3.5, "end": 8, "num": 1, "title": "Video editing", "sub": "is a game of", "items": [{"text": "", "at": 4.3}, {"text": "Music", "at": 4.9}]}
 ```
+```json
+{"type": "clean", "mode": "box", "start": 2.4, "end": 4.9, "lead": {"words": [["launching", 2.6], ["a", 2.9]]}, "box": {"words": [["serious", 3.1], ["business", 3.5]], "hold": true}, "tail": {"words": [["career", 4.0]]}, "obj": "prop:briefcase", "objAt": 3.6}
+{"type": "clean", "mode": "big", "start": 7, "end": 9.4, "lead": {"words": [["over", 7.1]]}, "big": {"count": [0, 40], "at": 7.4, "dur": 0.7}, "sub": {"words": [["countries", 8.1]]}}
+{"type": "clean", "mode": "card", "start": 12, "end": 14, "lead": {"words": [["the", 12.1]]}, "name": {"words": [["Diploma", 12.4]]}, "src": "prop:gradcap", "cardAt": 12.2}
+{"type": "scenic", "view": "garden", "start": 20, "end": 22.4, "top": {"words": [["study", 20.2], ["from", 20.5]]}, "bottom": {"words": [["anywhere", 21.0]]}, "obj": "prop:laptop", "objAt": 20.3}
+```
+- `clean` (aqua): a white scene with drifting light. `box` puts the key words on a dark label, `"hold": true` shows a small waiting pill until they are spoken. `big` is one large line or a number that counts up. `card` shows a picture with a name under it. `corners` adds blurred objects: `[["prop:books", "tl", 1]]`.
+- `scenic` (aqua): the line stands inside a room, `"view": "garden"` (grass and an arch) or `"window"` (morning light). Four to seven words, `top` and `bottom`. Twice per video at most.
 - `orbit`: lights circle a short line, then close into a disc behind it. A `"\n"` word breaks the line. With `src` the object lands on the disc.
 - `panel`: facts about a brand or person, built row by row. Only use facts the user gave or said.
 - `world`: 1-3 stops, at least 0.9 s each. The camera leaves about 0.4 s before a stop's `at`. `lines` after the first wait blurred until spoken. Omit `bg` for the style colour, or give `"white"` or a hex.
@@ -74,7 +99,7 @@ Colour: each pack has a signature hue. `"theme": {"accent": "teal"}`, a hex valu
 Pictures: `src` takes the user's images or a bundled `prop:`. Never redraw real app logos or show someone else's profile as the user's.
 
 ## Transitions
-`dip` (neon default: blur through black), `whip` (glow: spinning blur), `flare` (over-exposed flash), `cut` (straight, good between tight and wide), `push` (canvas: the picture is pulled sideways), `defocus` (studio). The kinetic ones also work. In glow, change it on every cut.
+`dip` (neon default: blur through black), `whip` (glow: spinning blur), `flare` (over-exposed flash), `cut` (straight, good between tight and wide), `push` (canvas: the picture is pulled sideways), `defocus` (studio), `over` (aqua default: the next scene slides over), `dots`, `mosaic` and `shrink` (aqua). The kinetic ones also work. In glow, change it on every cut.
 
 ## Sound
 Every graphic brings its own sound and each style has its own two-part music bed. Extra cues for `"sfx": [{"t": 6.4, "name": "riseboom", "gain": 1}]`: type1-3 (keys), click, flick, blip, arp (three rising notes), bloop (box), zip, climb (five bubbles), ratchet (camera travel), swish, whip, flutter (shutter), clack (layer lands), bell (tile), scribble (marker), riseboom (chapter change). To use the user's own effect, put `sfx/<name>.wav` next to the plan.
@@ -84,3 +109,7 @@ Every graphic brings its own sound and each style has its own two-part music bed
 **glow**: first words behind the head, then `box`, `rules`, script line, `corners`. Real b-roll clips (`photo` scenes with a video `src`) between speaker shots lift this style more than anything else, so ask for them.
 **canvas**: `bars` announces the list, one `world` per point, back to `bars` with `active`, `wave` once.
 **studio**: speaker caption, speaker caption, `studio` with the point's number, back to the speaker. The numeral counts the points, or is the number being spoken.
+**aqua**: speaker with `focus`, `clean` box, speaker, `clean` big, then one `scenic` in the middle. A `glowcard` for a level, a result or a list of places, `behind` once or twice, and a `clean` line to close.
+
+## The frame
+`python3 SKILL/scripts/present.py job/plan.json job/final.mp4 job/framed.mp4 --work DIR --handle name --line1 'Follow for more' --line2 "NEW EVERY WEEK"` puts any finished reel inside a presentation frame: the handle, the video in a rounded window, and its own editing timeline with a moving playhead. `DIR` is the `--work` folder the reel was rendered with. Use it only when the user asks for the framed version, with their real handle and text.

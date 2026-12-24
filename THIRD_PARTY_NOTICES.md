@@ -1,6 +1,6 @@
 # Third-party notices
 
-Kinetic Reel Editor's own code, sound effects, music beds and 3D props are under the [MIT License](LICENSE). The parts below belong to other authors and keep their own licences.
+Kinetic Reel Editor's own code, sound effects, music beds, 3D props and background scenes are under the [MIT License](LICENSE). The parts below belong to other authors and keep their own licences.
 
 ## Bundled in this repository
 
