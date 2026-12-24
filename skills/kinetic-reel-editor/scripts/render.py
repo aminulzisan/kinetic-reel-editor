@@ -17,11 +17,11 @@ class Hd(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     def log_message(self, *a): pass
     def do_GET(self):
-        p = os.path.realpath(urllib.parse.unquote(urllib.parse.urlparse(self.path).path)); ok = any(p == r or p.startswith(r + os.sep) for r in ROOTS) and os.path.isfile(p)
+        p = urllib.parse.unquote(urllib.parse.urlparse(self.path).path); p = os.path.realpath(p.lstrip("/") if os.name == "nt" else p); ok = any(p == r or p.startswith(r + os.sep) for r in ROOTS) and os.path.isfile(p)
         b = open(p, "rb").read() if ok else b""; self.send_response(200 if ok else 404); self.send_header("Content-Type", mimetypes.guess_type(p)[0] or "application/octet-stream"); self.send_header("Content-Length", str(len(b))); self.send_header("Cache-Control", "max-age=60"); self.end_headers(); self.wfile.write(b)
 def serve():
     s = Q(("127.0.0.1", 0), Hd); threading.Thread(target=s.serve_forever, daemon=True).start(); return f"http://127.0.0.1:{s.server_port}"
-url = lambda p: urllib.parse.quote(os.path.realpath(p))
+url = lambda p: "/" + urllib.parse.quote(os.path.realpath(p).replace(os.sep, "/").lstrip("/"))
 
 GRADE = "eq=contrast=1.07:saturation=1.14:brightness=0.012,unsharp=5:5:0.35"
 GRADES = {"neon": "eq=contrast=1.12:saturation=1.06:brightness=-0.01,colorbalance=rs=-.03:bs=.07:bm=.04,unsharp=5:5:0.45", "glow": "eq=contrast=1.10:saturation=1.24:brightness=0.02,unsharp=5:5:0.45", "canvas": "eq=contrast=1.10:saturation=1.12:brightness=0.0,unsharp=5:5:0.45", "studio": "eq=contrast=1.15:saturation=0.94:brightness=-0.015,unsharp=5:5:0.55"}
@@ -186,7 +186,12 @@ def open_page(pw, base, P):
     return b, g, g.context.new_cdp_session(g), r
 def shot(g, cdp, t, q=94):
     import base64
-    g.evaluate("t=>renderAt(t)", t); return base64.b64decode(cdp.send("Page.captureScreenshot", {"format": "jpeg", "quality": q, "optimizeForSpeed": True})["data"])
+    g.evaluate("t=>renderAt(t)", t)
+    for k in range(6):  # a busy computer can fail to capture; the frame is the same on every try
+        try: return base64.b64decode(cdp.send("Page.captureScreenshot", {"format": "jpeg", "quality": q, "optimizeForSpeed": True})["data"])
+        except Exception:
+            if k == 5: raise
+            log(f"  retrying frame at {t:.2f}s"); time.sleep(.5 * (k + 1))
 def worker(a):
     P, roots, f0, f1, out = a; ROOTS[:] = roots; base = serve(); from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
@@ -223,21 +228,21 @@ def mix(P, sfx, dur, base, work, out):
         else: x = readwav(os.path.join(base, mu["file"]))[int(mu.get("from", 0) * sr):]; X = loop(x) * (.11 / (np.sqrt((x ** 2).mean()) + 1e-6))
         f = np.clip(np.arange(N) / sr / .15, 0, 1) * np.clip((dur - np.arange(N) / sr) / 1.0, 0, 1); M += X * duck * f[:, None].astype(np.float32) * g.get("music", .13) * mu.get("gain", 1)
     from scipy.io import wavfile
-    t = f"{work}/mix_raw.wav"; wavfile.write(t, sr, M); j = subprocess.run(["ffmpeg", "-hide_banner", "-i", t, "-af", "loudnorm=I=-14:TP=-1.2:LRA=11:print_format=json", "-f", "null", "-"], capture_output=True, text=True).stderr; m = json.loads(j[j.rindex("{"):])
+    t = f"{work}/mix_raw.wav"; wavfile.write(t, sr, M); j = subprocess.run(["ffmpeg", "-hide_banner", "-i", t, "-af", "loudnorm=I=-14:TP=-1.2:LRA=11:print_format=json", "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace").stderr; m = json.JSONDecoder().raw_decode(j[j.rindex("{"):])[0]
     run(["ffmpeg", "-v", "error", "-y", "-i", t, "-af", (f"volume={-14-float(m['input_i']):.2f}dB," if np.isfinite(float(m["input_i"])) else "") + "alimiter=limit=0.86:attack=2:release=60:level=false", "-ar", sr, "-c:a", "pcm_s16le", out])
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); ap.add_argument("plan"); ap.add_argument("out", nargs="?"); ap.add_argument("--stills"); ap.add_argument("--sheet", type=int); ap.add_argument("--range"); ap.add_argument("--draft", action="store_true"); ap.add_argument("--jobs", type=int, default=min(4, os.cpu_count() or 2)); ap.add_argument("--work"); a = ap.parse_args()
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); ap.add_argument("plan"); ap.add_argument("out", nargs="?"); ap.add_argument("--stills"); ap.add_argument("--sheet", type=int); ap.add_argument("--range"); ap.add_argument("--draft", action="store_true"); ap.add_argument("--jobs", type=int, default=workers(4, .7)); ap.add_argument("--work"); a = ap.parse_args()
     P = json.load(open(a.plan, encoding="utf-8")); base = os.path.dirname(os.path.abspath(a.plan)); work = os.path.abspath(a.work or os.path.join(base, ".render")); os.makedirs(work, exist_ok=True)
     P["size"] = P.get("size", [1080, 1920]); P["fps"] = P.get("fps", 30)
     if a.draft: P["size"] = [x // 4 * 2 for x in P["size"]]
     th = P.get("theme") or {}
     if th.get("accent") == "auto":
-        c = f"{work}/palette.json"; key = sha(P.get("source"), th); r = json.load(open(c)) if os.path.exists(c) else {}
+        c = f"{work}/palette.json"; key = sha(P.get("source"), th); r = json.load(open(c, encoding="utf-8")) if os.path.exists(c) else {}
         if r.get("key") != key:
             if not P.get("source"): r = {"accent": "green", "mode": "light", "why": ["no footage to read"]}
             else: r = palette.choose(os.path.join(base, P["source"]), " ".join(re.findall(r"[\u0900-\u09ff]+|[A-Za-z]{3,}", json.dumps([s.get("captions", []) for s in P["scenes"]], ensure_ascii=False))), th.get("topic", ""), th.get("brand"), os.path.join(base, th["logo"]) if th.get("logo") else None)
-            json.dump({**r, "key": key}, open(c, "w"), ensure_ascii=False)
+            json.dump({**r, "key": key}, open(c, "w", encoding="utf-8"), ensure_ascii=False)
         th = {**{k: v for k, v in th.items() if k not in ("topic", "brand", "logo")}, "accent": r["accent"], "mode": th.get("mode", r["mode"])}; log(f"colour: {r['accent']} ({'; '.join(r['why'])}), {th['mode']} graphics")
     st = P.get("style", "kinetic"); st in ("kinetic", *palette.STYLES) or die(f"style must be one of: kinetic, {', '.join(palette.STYLES)}")
     if st != "kinetic": own = th.get("accent", "signature") == "signature"; th = {**th, "mode": th.get("mode", palette.STYLE_MODE[st]), **({"accent": palette.STYLES[st]} if own else {})}
@@ -255,8 +260,7 @@ def main():
         if s["type"] in ("talk", "wave") and not s.get("_matte") and cut and st != "kinetic": s["_look"] = True
     if P.get("_base"):
         rng = [r for r in frame_ranges(P, times) if times or (r[0]["start"] < hi and r[0]["end"] > lo - 1)]; d = extract(P, work, rng); P["_work"] = url(d); ROOTS.append(os.path.realpath(d)); t0 = time.time(); import matte
-        for s, x, y in rng:
-            if s.get("_matte"): matte.matte_range(f"{d}/frames", f"{d}/matte", x, y)
+        matte.matte_all([(f"{d}/frames", f"{d}/matte", x, y) for s, x, y in rng if s.get("_matte")])
         heads(P, d)
         if P.get("_voice"):
             v = np.abs(readwav(P["_voice"])).max(1)
@@ -281,7 +285,7 @@ def main():
     f0, f1 = round(lo * fps), round(hi * fps); J = max(1, min(a.jobs, (f1 - f0) // 30 or 1)); E = np.linspace(f0, f1, J + 1).astype(int); t0 = time.time(); log(f"rendering {f1-f0} frames with {J} workers")
     jobs = [(P, ROOTS, int(E[i]), int(E[i + 1]), f"{work}/seg{i}.mp4") for i in range(J)]
     with ProcessPoolExecutor(J) as ex: segs = list(ex.map(worker, jobs))
-    open(f"{work}/segs.txt", "w").write("".join(f"file '{s}'\n" for s in segs)); mix(P, r["sfx"], dur, base, work, f"{work}/mix.wav")
+    open(f"{work}/segs.txt", "w", encoding="utf-8").write("".join(f"file '{s}'\n" for s in segs)); mix(P, r["sfx"], dur, base, work, f"{work}/mix.wav")
     run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", 0, "-i", f"{work}/segs.txt", "-ss", lo, "-t", hi - lo, "-i", f"{work}/mix.wav", "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", "-shortest", a.out])
-    json.dump(r["sfx"], open(f"{work}/sfx_used.json", "w")); print(f"{a.out}  {probe(a.out)['duration']:.2f}s, {len(r['sfx'])} sound cues, rendered in {time.time()-t0:.0f}s")
+    json.dump(r["sfx"], open(f"{work}/sfx_used.json", "w", encoding="utf-8")); print(f"{a.out}  {probe(a.out)['duration']:.2f}s, {len(r['sfx'])} sound cues, rendered in {time.time()-t0:.0f}s")
 if __name__ == "__main__": main()

@@ -23,7 +23,7 @@ Use what the user names or shows. Otherwise pass `--style auto`, which decides f
 
 ## Workflow
 
-**1. Setup**, once per machine: `bash SKILL/scripts/setup.sh`
+**1. Setup**, once per machine: `bash SKILL/scripts/setup.sh` (on Windows use Git Bash, and `python` where `python3` is not found)
 
 **2. First cut**
 ```

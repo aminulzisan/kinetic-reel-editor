@@ -2,14 +2,43 @@ import hashlib, json, os, re, shutil, subprocess, sys, tarfile, urllib.request
 SKILL = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 CACHE = os.environ.get("KRE_CACHE", os.path.expanduser("~/.cache/kinetic-reel-editor"))
 os.makedirs(CACHE, exist_ok=True)
+if os.name == "nt":  # the Windows console code page cannot print Bangla and many other scripts
+    for _f in (sys.stdout, sys.stderr):
+        if hasattr(_f, "reconfigure"): _f.reconfigure(encoding="utf-8", errors="replace")
+    try:  # OpenCV on Windows cannot open paths with letters outside the system code page, so read and write the bytes here
+        import cv2, numpy
+        def _imread(path, flags=cv2.IMREAD_COLOR):
+            try: b = numpy.fromfile(path, numpy.uint8)
+            except OSError: return None
+            return cv2.imdecode(b, flags) if len(b) else None
+        def _imwrite(path, im, params=()):
+            ok, b = cv2.imencode(os.path.splitext(path)[1], im, list(params))
+            if ok: b.tofile(path)
+            return ok
+        cv2.imread, cv2.imwrite = _imread, _imwrite
+    except ImportError: pass
 
 def run(cmd, **k):
-    r = subprocess.run([str(c) for c in cmd], capture_output=True, text=True, **k)
+    r = subprocess.run([str(c) for c in cmd], capture_output=True, text=True, encoding="utf-8", errors="replace", **k)
     if r.returncode: sys.exit(f"command failed: {' '.join(map(str, cmd))[:400]}\n{r.stderr[-1500:]}")
     return r.stdout
 
 def die(msg): sys.exit("ERROR: " + msg)
 def log(*a): print(*a, file=sys.stderr, flush=True)
+
+def free_gb():
+    """memory that can be used now, in GB; None when the system does not say"""
+    try:
+        if os.name == "nt":
+            import ctypes
+            class M(ctypes.Structure): _fields_ = [("n", ctypes.c_ulong), ("load", ctypes.c_ulong)] + [(k, ctypes.c_ulonglong) for k in ("total", "avail", "tp", "ap", "tv", "av", "ax")]
+            m = M(); m.n = ctypes.sizeof(M); ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m)); return m.avail / 2 ** 30 or None
+        with open("/proc/meminfo") as f: return int(re.search(r"MemAvailable:\s+(\d+)", f.read())[1]) / 2 ** 20
+    except Exception: return None
+
+def workers(most, gb):
+    """how many processes to run at once: limited by cores and by free memory, `gb` each"""
+    m = free_gb(); return max(1, min(most, os.cpu_count() or 2, int(m / gb) if m else most))
 
 class Unavailable(Exception): pass
 def fetch(url, name=None, optional=False):
@@ -29,7 +58,8 @@ def fetch_model(tar_name):
     if not os.path.isdir(d):
         t = fetch(f"https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/{tar_name}.tar.bz2")
         os.makedirs(d + ".tmp", exist_ok=True)
-        run(["tar", "xjf", t, "-C", d + ".tmp", "--strip-components=1"]); os.replace(d + ".tmp", d); os.remove(t)
+        run(["tar", "xjf", os.path.basename(t), "-C", f"asr/{tar_name}.tmp", "--strip-components=1"], cwd=CACHE)  # relative paths: GNU tar reads "C:" as a host name
+        os.replace(d + ".tmp", d); os.remove(t)
     return d
 
 def probe(path):

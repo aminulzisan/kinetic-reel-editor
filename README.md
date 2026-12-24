@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.jpg" alt="Kinetic Reel Editor: five kinetic typography reels made by an AI video editing skill from talking videos" width="100%">
+  <img src="docs/banner.jpg" alt="Kinetic Reel Editor: frames from kinetic typography reels made by an AI video editing skill from talking videos" width="100%">
 </p>
 
 <h1 align="center">Kinetic Reel Editor</h1>
@@ -108,7 +108,7 @@ Your video is processed on the machine where the skill runs. The scripts use the
 
 ### Requirements
 
-Python 3.9+, [FFmpeg](https://ffmpeg.org/download.html), about 1 GB of free space, and internet access for the first run. Works on Linux and macOS, and on Windows through WSL.
+Python 3.9+, [FFmpeg](https://ffmpeg.org/download.html), about 1 GB of free space, and internet access for the first run. Works on Linux, macOS and Windows. On Windows, run the commands in [Git Bash](https://git-scm.com/downloads/win).
 
 ## Use it
 
@@ -162,8 +162,6 @@ flowchart LR
 
 ## Known issues
 
-- **Windows without WSL:** rendering fails because of how file paths are handled. Use WSL for now.
-- **FFmpeg 8:** rendering can stop at the final sound mix with a `JSONDecodeError`. Use FFmpeg 7 if you see it.
 - **Speech recognition makes mistakes.** Always check names, prices and numbers in `words.txt` before you render.
 
 ## FAQ

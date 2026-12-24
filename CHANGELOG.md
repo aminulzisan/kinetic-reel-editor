@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.1
+
+Windows support and steadier rendering.
+
+- Works on Windows without WSL, including folders with names in Bangla and other scripts
+- Works with FFmpeg 8, which used to stop at the final sound mix with a `JSONDecodeError`
+- Tries again when the browser fails to capture a frame, instead of stopping the render
+- Cuts the speaker out of two scenes at a time on computers with enough cores and memory
+- Starts fewer render workers when memory is low
+
 ## 1.1.0
 
 Four new styles.

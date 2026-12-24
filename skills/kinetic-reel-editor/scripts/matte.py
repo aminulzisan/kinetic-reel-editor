@@ -3,7 +3,7 @@
 Uses Robust Video Matting (GPL-3.0, downloaded once from its official release)."""
 import os, sys, threading, queue
 import numpy as np, cv2
-from common import fetch, log, Unavailable
+from common import fetch, log, workers, Unavailable
 
 def model():
     return fetch("https://github.com/PeterL1n/RobustVideoMatting/releases/download/v1.0.0/rvm_mobilenetv3_fp32.onnx", optional=True)
@@ -15,12 +15,25 @@ def ready():
         if not getattr(ready, "said", 0): ready.said = 1; log("note: the person cut-out model could not be downloaded, so headlines will sit in front of the speaker instead of behind")
         return False
 
-def matte_range(frames_dir, out_dir, n0, n1):
+def matte_all(jobs):
+    """cut out several scenes, two at a time when the computer has room. Neighbours can share an edge frame, so even scenes run before odd ones"""
+    n = workers(2, 1.5) if (os.cpu_count() or 1) >= 8 and len(jobs) > 2 else 1
+    if n == 1:
+        for j in jobs: matte_range(*j)
+        return
+    from concurrent.futures import ProcessPoolExecutor
+    import multiprocessing
+    model(); th = max(2, min(8, os.cpu_count() // n))
+    with ProcessPoolExecutor(n, mp_context=multiprocessing.get_context("spawn")) as ex:
+        for part in (jobs[::2], jobs[1::2]):
+            for f in [ex.submit(matte_range, *j, th) for j in part]: f.result()
+
+def matte_range(frames_dir, out_dir, n0, n1, threads=None):
     import onnxruntime as ort
     todo = [n for n in range(n0, n1 + 1) if os.path.exists(f"{frames_dir}/{n:06d}.jpg")]
     if not todo or all(os.path.exists(f"{out_dir}/{n:06d}.jpg") for n in todo): return
     os.makedirs(out_dir, exist_ok=True)
-    so = ort.SessionOptions(); so.intra_op_num_threads = os.cpu_count(); so.log_severity_level = 3
+    so = ort.SessionOptions(); so.intra_op_num_threads = threads or os.cpu_count(); so.log_severity_level = 3
     s = ort.InferenceSession(model(), so, providers=ort.get_available_providers())
     rec = [np.zeros((1, 1, 1, 1), np.float32)] * 4
     # warm the recurrent state on the first frame so the first mask is already stable
