@@ -11,6 +11,50 @@ def words(x, at):
     if not x: return []
     x = {"text": x} if isinstance(x, str) else x
     return [tuple(w) if isinstance(w, list) else (w, x.get("at", at)) for w in x["words"]] if x.get("words") else [(x.get("text", ""), x.get("at", at))]
+def review_style():
+    """the style packs show whole sentences in many kinds of graphics, so they are judged on timing, pace and variety"""
+    st = P["style"]; bad, tip, use = [], [], []; W = digits(json.load(open(a.clips or a.analysis, encoding="utf-8"))["words"]) if a.analysis else []
+    def pairs(x):  # every [text, time] in the scene, wherever it is
+        if isinstance(x, dict):
+            if isinstance(x.get("text"), str) and isinstance(x.get("at"), (int, float)) and x.get("text"): yield x["text"], x["at"]
+            for k, v in x.items():
+                if k not in ("zoom", "focus", "corners"): yield from pairs(v)
+        elif isinstance(x, list):
+            if len(x) == 2 and isinstance(x[0], str) and isinstance(x[1], (int, float)): yield x[0], x[1]
+            else:
+                for v in x: yield from pairs(v)
+    def times(x):  # moments when any object or line arrives
+        if isinstance(x, dict):
+            for k, v in x.items():
+                if re.search(r"(^at|At)$", k) and isinstance(v, (int, float)): yield v
+                elif k == "swap" and x.get("swapEnd", 0): yield x["swapEnd"]
+                elif isinstance(v, (dict, list)): yield from times(v)
+        elif isinstance(x, list):
+            for v in x: yield from times(v)
+    ev = []
+    for i, s in enumerate(S):
+        d = s["end"] - s["start"]; n = f"scene {i} ({s['type']} {s['start']:.1f}-{s['end']:.1f})"; T = [(w, t) for w, t in pairs(s) if w.strip()]; ob = list(times(s)); ev += [t for _, t in T] + ob; use.append(s["type"] if s["type"] != "talk" else "+".join(sorted({e["type"] for e in s.get("elements", [])} | {"caption:" + (c.get("frame") or "plain") for c in s.get("captions", [])})) or "talk")
+        if d > 4.2: bad.append(f"{n} lasts {d:.1f}s with one picture: split it")
+        if d < .8: bad.append(f"{n} is only {d:.2f}s: too short")
+        if T and s["end"] - max(t for _, t in T) < .19: bad.append(f"{n}: the last word lands {s['end'] - max(t for _, t in T):.2f}s before the cut: end the scene later")
+        if T and min([t for _, t in T] + ob) - s["start"] > .8 and s["type"] != "talk": tip.append(f"{n}: empty for the first {min([t for _, t in T] + ob) - s['start']:.1f}s, bring something in earlier")
+        for c in s.get("captions", []):
+            h = c.get("hero") or {}; t = " ".join(w for w, _ in words(h, 0))
+            if t and all(is_stop(w) for w in t.split()) and not NEG.match(t.split()[0].lower()): tip.append(f"{n}: '{t}' is a filler word as the big word")
+            if len(t) > 20: bad.append(f"{n}: '{t}' is too long for the big line")
+        for w, t in T:
+            f = norm(w.split()[0]) if w.split() else ""; m = [x["s"] - t for x in W if f and norm(x["w"]) == f and abs(x["s"] - t) < 2]
+            if m and min(m, key=abs) < -.16: bad.append(f"scene {i}: '{w}' appears {-min(m, key=abs):.2f}s after it is spoken: move it to {t + min(m, key=abs):.2f}")
+    ev.sort()
+    for x, y in zip(ev, ev[1:]):
+        if y - x > 2.6: tip.append(f"nothing new on screen from {x:.1f}s to {y:.1f}s")
+    if ev and ev[0] > 1.1: bad.append(f"nothing on screen until {ev[0]:.1f}s: the hook needs words or objects in the first second")
+    for x, y, z in zip(use, use[1:], use[2:]):
+        if x == y == z: tip.append(f"'{x}' three scenes in a row: change one"); break
+    sp = sum(s["end"] - s["start"] for s in S if s["type"] == "talk") / end
+    if st in ("neon", "canvas", "studio") and not .4 <= sp <= .85: tip.append(f"speaker is on screen {sp:.0%} of the time: 45-80% suits this style")
+    score = max(0, 100 - 9 * len(bad) - 3 * len(tip)); [print("FIX      ", b) for b in bad]; [print("CONSIDER ", t) for t in tip]; print(f"\nscore {score}/100   style {st}   scenes {len(S)}   average {end/len(S):.1f}s   speaker {sp:.0%}   graphics {dict(Counter(use))}"); sys.exit(0 if not bad else 2)
+if P.get("style", "kinetic") != "kinetic": review_style()
 H = []; anims = []
 for i, s in enumerate(S):
     d = s["end"] - s["start"]; n = f"scene {i} ({s['type']} {s['start']:.1f}-{s['end']:.1f})"

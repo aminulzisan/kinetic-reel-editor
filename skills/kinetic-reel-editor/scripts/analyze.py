@@ -21,8 +21,11 @@ def pick(d, *names):
     die(f"model file {names} not found in {d}")
 
 def transcribe(wav, lang):
-    import sherpa_onnx, soundfile as sf
-    a, sr = sf.read(wav, dtype="float32"); T = os.cpu_count() or 2
+    import soundfile as sf
+    return recognise(*sf.read(wav, dtype="float32"), lang)
+def recognise(a, sr, lang):
+    import sherpa_onnx
+    T = os.cpu_count() or 2
     def words(tokens, times, shift, off=0):
         out = []
         for t, s in zip(tokens, times):
@@ -40,13 +43,13 @@ def transcribe(wav, lang):
             st = r.create_stream(); st.accept_waveform(sr, np.concatenate([seg, np.zeros(sr, np.float32)])); st.input_finished()
             while r.is_ready(st): r.decode_stream(st)
             out += words(r.tokens(st), r.timestamps(st), .15, off)  # streaming models report ~150 ms late
-        return out
+        return second_opinion(a, sr, out, lang)
     if lang in SENSE:
         d = fetch_model("sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17"); r = sherpa_onnx.OfflineRecognizer.from_sense_voice(model=pick(d, "model"), tokens=pick_txt(d), num_threads=T, language=lang, use_itn=False); sh = .05
     elif lang in PARA:
         d = fetch_model("sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8"); r = sherpa_onnx.OfflineRecognizer.from_transducer(encoder=pick(d, "encoder"), decoder=pick(d, "decoder"), joiner=pick(d, "joiner"), tokens=pick_txt(d), num_threads=T, model_type="nemo_transducer"); sh = .04
     else:
-        d = fetch_model("sherpa-onnx-whisper-small"); r = sherpa_onnx.OfflineRecognizer.from_whisper(encoder=pick(d, "encoder"), decoder=pick(d, "decoder"), tokens=pick_txt(d), language=lang, num_threads=T, enable_token_timestamps=True); sh = .05
+        d = fetch_model("sherpa-onnx-whisper-small"); r = sherpa_onnx.OfflineRecognizer.from_whisper(encoder=pick(d, "encoder"), decoder=pick(d, "decoder"), tokens=pick_txt(d), language=lang.split("-")[0], num_threads=T, enable_token_timestamps=True); sh = .05
     out = []
     for off, seg in chunks(a, sr, 25):
         st = r.create_stream(); st.accept_waveform(sr, seg); r.decode_stream(st); res = st.result
@@ -54,6 +57,29 @@ def transcribe(wav, lang):
         ts = res.timestamps if len(res.timestamps) == len(res.tokens) else list(np.linspace(0, len(seg) / sr, len(res.tokens) + 1)[:-1])
         out += words(res.tokens, ts, sh, off)
     return out
+
+def second_opinion(a, sr, W, lang):
+    """a fast model can drop a quiet word, most often the very last one. Ask a second model about the ending
+    and about any speech that has no word on it."""
+    if not W: return W
+    h = int(.05 * sr); e = np.sqrt(np.array([(a[i:i + h] ** 2).mean() for i in range(0, len(a) - h, h)]) + 1e-12); loud = e > np.percentile(e, 85) * .16; miss = []; run_ = 0; end = (np.where(loud)[0].max() + 1) * .05
+    for i, v in enumerate(np.r_[loud, False]):
+        t = i * .05
+        if v and not any(w["s"] - .15 <= t <= w["e"] + .15 for w in W): run_ += 1
+        else:
+            if run_ >= 6: miss.append((t - run_ * .05, t))
+            run_ = 0
+    for x, y in miss: log(f"note: speech at {x:.1f}-{y:.1f}s has no word in the transcript, listen to it")
+    if lang != "en": return W
+    import sherpa_onnx; norm = lambda w: re.sub(r"\W+", "", w.lower())
+    try: d = fetch_model("sherpa-onnx-whisper-tiny")
+    except Unavailable: return W
+    r = sherpa_onnx.OfflineRecognizer.from_whisper(encoder=pick(d, "encoder"), decoder=pick(d, "decoder"), tokens=pick_txt(d), language="en", num_threads=2); st = r.create_stream(); st.accept_waveform(sr, a[int(max(0, end - 4.5) * sr):]); r.decode_stream(st); T2 = st.result.text.split(); last = norm(W[-1]["w"]); k = [i for i, w in enumerate(T2) if norm(w) == last]
+    if k and 0 < len(T2) - 1 - k[-1] <= 3 and end - W[-1]["s"] > .3:
+        new = T2[k[-1] + 1:]; x = W[-1]["s"]; ln = [max(2, len(norm(w))) for w in [W[-1]["w"]] + new]; b = x + np.cumsum(ln) / sum(ln) * (end - x); W[-1]["e"] = round(float(b[0]), 2)
+        for w, p, q in zip(new, b, b[1:]): W.append({"w": w, "s": round(float(p), 2), "e": round(float(q), 2)})
+        log(f"second model added the ending: '{' '.join(new)}'")
+    return W
 
 def detect_lang(wav):
     """spoken-language guess from the middle of the clip. Mixed speech can fool it: always read the transcript"""

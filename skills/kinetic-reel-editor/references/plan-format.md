@@ -1,5 +1,7 @@
 # Plan format
 
+Covers the shared plan and the `kinetic` scenes. For `"style": "neon" | "glow" | "canvas" | "studio"` read `styles.md` as well.
+
 All times are seconds on the finished timeline. If you use `clips`, that means the re-timed words from `tighten.py`. File paths are relative to the plan.
 
 ## Contents

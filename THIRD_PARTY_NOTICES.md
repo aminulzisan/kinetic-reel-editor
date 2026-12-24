@@ -7,7 +7,14 @@ Kinetic Reel Editor's own code, sound effects, music beds and 3D props are under
 | Part | Where | Licence |
 | --- | --- | --- |
 | Anek Bangla font | `skills/kinetic-reel-editor/assets/fonts/AnekBangla.ttf` | [SIL OFL 1.1](skills/kinetic-reel-editor/assets/fonts/OFL-AnekBangla.txt) |
-| Inter font | `skills/kinetic-reel-editor/assets/fonts/Inter.ttf` | [SIL OFL 1.1](skills/kinetic-reel-editor/assets/fonts/OFL-Inter.txt) |
+| Inter font | `skills/kinetic-reel-editor/assets/fonts/Inter.ttf`, `Inter-Italic.ttf` | [SIL OFL 1.1](skills/kinetic-reel-editor/assets/fonts/OFL-Inter.txt) |
+| Montserrat font | `skills/kinetic-reel-editor/assets/fonts/Montserrat.ttf` | [SIL OFL 1.1](skills/kinetic-reel-editor/assets/fonts/OFL-montserrat.txt) |
+| Anybody font | `skills/kinetic-reel-editor/assets/fonts/Anybody.ttf` | [SIL OFL 1.1](skills/kinetic-reel-editor/assets/fonts/OFL-anybody.txt) |
+| Barlow Condensed font | `skills/kinetic-reel-editor/assets/fonts/BarlowCondensed-Bold.ttf` | [SIL OFL 1.1](skills/kinetic-reel-editor/assets/fonts/OFL-barlowcondensed.txt) |
+| Jost font | `skills/kinetic-reel-editor/assets/fonts/Jost.ttf` | [SIL OFL 1.1](skills/kinetic-reel-editor/assets/fonts/OFL-jost.txt) |
+| Arimo Italic font | `skills/kinetic-reel-editor/assets/fonts/Arimo-Italic.ttf` | [SIL OFL 1.1](skills/kinetic-reel-editor/assets/fonts/OFL-arimo.txt) |
+| Pinyon Script font | `skills/kinetic-reel-editor/assets/fonts/PinyonScript-Regular.ttf` | [SIL OFL 1.1](skills/kinetic-reel-editor/assets/fonts/OFL-pinyonscript.txt) |
+| Allura font | `skills/kinetic-reel-editor/assets/fonts/Allura-Regular.ttf` | [SIL OFL 1.1](skills/kinetic-reel-editor/assets/fonts/OFL-allura.txt) |
 | d3-geo, d3-array, topojson-client | `skills/kinetic-reel-editor/engine/vendor/geo.min.js` | ISC (d3-geo also includes MIT code), texts below |
 | world-atlas (Natural Earth map data) | `skills/kinetic-reel-editor/engine/vendor/world.js` | ISC, text below. Natural Earth data is public domain |
 

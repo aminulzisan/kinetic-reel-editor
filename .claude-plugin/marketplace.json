@@ -3,14 +3,14 @@
   "owner": { "name": "aminulzisan", "url": "https://github.com/aminulzisan" },
   "metadata": {
     "description": "Kinetic Reel Editor: AI video editing skill for reels, Shorts and TikTok.",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "plugins": [
     {
       "name": "kinetic-reel-editor",
       "source": "./",
-      "description": "Turns a talking video into a finished kinetic-typography reel: word-timed captions, text behind the speaker, 3D props, maps, transitions, sound effects and music.",
-      "version": "1.0.0",
+      "description": "Turns a talking video into a finished reel in one of five styles: word-timed captions, text behind the speaker, 3D props, motion graphics, transitions, sound effects and music.",
+      "version": "1.1.0",
       "category": "productivity",
       "tags": ["video-editing", "captions", "kinetic-typography", "reels", "shorts"]
     }

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.0
+
+Four new styles.
+
+- New styles: `neon`, `glow`, `canvas` and `studio`, next to the original `kinetic`
+- `--style auto` picks one from the footage and topic
+- New graphics: glass panels, list bars, sound waves, orbiting lights, travelling worlds and numbered studio scenes
+- 9 more 3D props (38 in total), 18 more sound effects (32 in total) and a two-part music bed for each new style
+- 7 more bundled font families
+- Speech recognition gets a second check for missed words at the end of English videos
+
 ## 1.0.0
 
 First public release.

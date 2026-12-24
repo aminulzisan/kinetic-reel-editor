@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""direct.py work/analysis.json --out plan.json [--accent auto] [--photos dir] [--logo logo.png] [--topic "..."] [--home Bangladesh] [--mode light|dark]
+"""direct.py work/analysis.json --out plan.json [--accent auto] [--photos dir] [--logo logo.png] [--topic "..."] [--home Bangladesh] [--mode light|dark] [--style auto|kinetic|neon|glow|canvas|studio]
 The director. Reads the timed transcript and plans the whole edit: which words to put on screen, which scene
 suits each phrase, which prop, animation, position and transition. Prints one line per scene with the reason.
 Treat the result as a strong first cut: then fix spelling, sharpen headlines and swap anything you can beat."""
@@ -9,12 +9,12 @@ from common import *
 from lexicon import *
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-ap.add_argument("analysis"); ap.add_argument("--clips", help="clips.json from tighten.py"); ap.add_argument("--out", default="plan.json"); ap.add_argument("--accent", default="auto"); ap.add_argument("--mode"); ap.add_argument("--photos"); ap.add_argument("--logo"); ap.add_argument("--topic", default=""); ap.add_argument("--home"); ap.add_argument("--size", default="1080x1920"); ap.add_argument("--music", default="auto"); ap.add_argument("--fix", default="", help='spelling fixes: "wrong=right; two words=right; filler="'); a = ap.parse_args()
+ap.add_argument("analysis"); ap.add_argument("--clips", help="clips.json from tighten.py"); ap.add_argument("--out", default="plan.json"); ap.add_argument("--accent"); ap.add_argument("--style", default="kinetic", choices=["auto", "kinetic", "neon", "glow", "canvas", "studio"]); ap.add_argument("--mode"); ap.add_argument("--photos"); ap.add_argument("--logo"); ap.add_argument("--topic", default=""); ap.add_argument("--home"); ap.add_argument("--size", default="1080x1920"); ap.add_argument("--music", default="auto"); ap.add_argument("--fix", default="", help='spelling fixes: "wrong=right; two words=right; filler="'); a = ap.parse_args()
 A = json.load(open(a.analysis, encoding="utf-8")); T = json.load(open(a.clips, encoding="utf-8")) if a.clips else None
 W = [w for w in (T or A)["words"] if w["w"].strip()]; W or die("no words in the analysis: the clip has no speech, so write the plan by hand"); dur = (T or A)["duration"]; cuts = (T or A).get("cuts", []); OW, OH = map(int, a.size.split("x")); base = os.path.dirname(os.path.abspath(a.out)); home = a.home or HOME.get(A.get("lang"))
 def fix(W, rules):
     for r in filter(None, (x.strip() for x in re.split(r"[;\n]", rules))):
-        x, _, y = r.partition("="); x = x.split(); y = y.split(); i = 0; hit = 0
+        x, _, y = r.partition("="); x = [q.strip(" ,.?!।") for q in x.split()]; y = y.split(); i = 0; hit = 0
         while x and i <= len(W) - len(x):
             if [q["w"].strip(" ,.?!।") for q in W[i:i + len(x)]] == x:
                 s0, s1 = W[i]["s"], W[i + len(x) - 1]["e"]; W[i:i + len(x)] = [{"w": w, "s": W[i + j]["s"] if j < len(x) else round(s0 + (s1 - s0) * j / len(y), 2), "e": W[i + j]["e"] if j < len(x) else s1} for j, w in enumerate(y)]; hit += 1; i += len(y)
@@ -42,6 +42,32 @@ while i < len(P):  # nothing shorter than 0.8 s stands alone
         if i + 1 < len(P): P[i + 1] = P[i] + P[i + 1]; P.pop(i); continue
     i += 1
 
+style = a.style; import style_direct
+if style == "auto":
+    import palette; B_, S_, L_ = palette.sample(A["video"], 6); import numpy as np
+    style, sw, sc_ = style_direct.choose_style({"brightness": L_, "colourfulness": float(B_[:, 1].mean())}, None, show(W), dur, sum(bool(rx.search(show(W))) for _, rx in PROPS)); print(f"style: {style} because of " + ", ".join(sw) + ". Scores: " + ", ".join(f"{k} {v:.2f}" for k, v in sorted(sc_.items(), key=lambda x: -x[1])) + "\n")
+if style != "kinetic":  # these styles show whole sentences, so join pieces of one sentence back together
+    if sum(w["w"][-1:] in ".?!।," for w in W) > len(W) / 16:  # the transcript has punctuation: follow it
+        Q = [[]]
+        for i, w in enumerate(W):
+            Q[-1].append(w)
+            if i + 1 < len(W) and (w["w"][-1:] in ".?!।," or W[i + 1]["s"] - w["e"] > .4): Q.append([])
+        i = 0
+        while i < len(Q):
+            nx = Q[i + 1][0]["s"] if i + 1 < len(Q) else dur; d = nx - Q[i][0]["s"]; stop_ = Q[i][-1]["w"][-1:] in ".?!।"
+            if d < 1.05 and len(Q) > 1:
+                fwd = i + 1 < len(Q) and not stop_ and Q[i + 1][-1]["e"] - Q[i][0]["s"] < 3.4
+                if fwd: Q[i] += Q.pop(i + 1); continue
+                if i and Q[i][-1]["e"] - Q[i - 1][0]["s"] < 3.4: Q[i - 1] += Q.pop(i); i -= 1; continue
+            if Q[i][-1]["e"] - Q[i][0]["s"] > 3.6 and len(Q[i]) > 5: Q[i:i + 1] = style_direct.chunk_even(Q[i], 2); continue
+            i += 1
+        P = Q
+    i = 0
+    while i < len(P) - 1:
+        x, y = P[i], P[i + 1]
+        if x[-1]["w"][-1:] not in ".?!।," and y[0]["s"] - x[-1]["e"] < .3 and y[-1]["e"] - x[0]["s"] < 3.3 and len(x) + len(y) <= 10: P[i] = x + P.pop(i + 1)
+        else: i += 1
+
 # ---------- 2. understand each phrase ----------
 def concept(t): return [p for p, rx in PROPS if rx.search(t)]
 def analyse(ws, pos=""):
@@ -64,14 +90,17 @@ def analyse(ws, pos=""):
 F = [analyse(p, "first" if j == 0 else "last" if j == len(P) - 1 else "") for j, p in enumerate(P)]; st = [0.0] + [max(0, p[0]["s"] - .08) for p in P[1:]]
 end = max(W[-1]["e"] + .35, 0); fade = (A.get("damage") or {}).get("fadesToBlackFrom") if not T else None
 end = min(dur, end) if not fade else max(W[-1]["e"] + .1, fade); hold = end + (.7 if fade or dur - W[-1]["e"] < .5 else .2)
+if style != "kinetic" and not fade: hold = min(hold, max(dur, W[-1]["e"] + .3))
 bounds = st + [hold]
 for k in range(1, len(bounds) - 1):  # sit scene changes on the camera's own cuts when one is close
     c = min(cuts, key=lambda c: abs(c - bounds[k]), default=None)
     if c is not None and abs(c - bounds[k]) < .16: bounds[k] = c
 for k in range(N_ := len(F)):  # give every headline time to be read: hand it a little of the next phrase's quiet start
-    if k == N_ - 1: break
+    if k == N_ - 1 or style != "kinetic": break
     h = F[k]["hero"][-1]["s"]; nx = F[k + 1]["hero"][0]["s"] - .06; want = h + .66
     if bounds[k + 1] < want: bounds[k + 1] = max(bounds[k + 1], min(want, nx, bounds[k + 2] - .95, bounds[k + 1] + .55))
+if style != "kinetic":  # fast speech: let the last word breathe a moment over the next phrase's first one
+    for k in range(len(F) - 1): bounds[k + 1] = max(bounds[k + 1], min(F[k]["ws"][-1]["s"] + .3, F[k + 1]["ws"][0]["s"] + .1))
 bounds = [rnd(b) for b in bounds]
 
 # ---------- 3. scenes ----------
@@ -118,8 +147,10 @@ def negpill(f, sc, y=.79):
         i = f["ws"].index(n); g = f["ws"][max(0, i - 1):i + 1] if n is f["ws"][-1] and i and f["ws"][i - 1] not in f["hero"] else [n]; sc["elements"] = [{"type": "pill", "at": round(g[0]["s"], 2), "text": show(g), "tone": "red", "x": .5, "y": y, "fontSize": 78}]; c = sc["captions"][0]
         if c.get("tail"): c["tail"]["words"] = [w for w in c["tail"]["words"] if w[0] not in show(g).split()] or None; c["tail"] or c.pop("tail"); c.get("tail") and (c["tail"]["words"] or c.pop("tail"))
         return True
+if style != "kinetic": S, log_ = style_direct.plan(style, F, bounds, dict(analyse=analyse, show=show, clean=clean, is_stop=is_stop, CONJ=CONJ, NEG=NEG, pickp=lambda c, t="": next((p for p in c if used[p] == 0 and not used.update([p])), None)))
+a.accent = a.accent or ("auto" if style == "kinetic" else "signature")
 k = 0
-while k < N:
+while k < N and style == "kinetic":
     f = F[k]; s0, s1 = bounds[k], bounds[k + 1]; d = s1 - s0; last = k == N - 1
     if k == 0: talk(f, k, "hook: the speaker first, biggest word behind the head"); k += 1; continue
     if last and not (f["cta"] and photos): talk(f, k, "close on the speaker" + (", freeze the last frame" if fade else "")); k += 1; continue
@@ -155,7 +186,7 @@ while k < N:
 
 # ---------- 4. transitions ----------
 lt = 0; ls = 0
-for i, s in enumerate(S[:-1]):
+for i, s in enumerate(S[:-1] if style == "kinetic" else []):
     n = S[i + 1]; g = lambda x: x["type"] != "talk"; ls += 1
     if n["type"] == "cta" or (g(n) and ls >= 6 and i > 2): t = "slide"; ls = 0
     elif not g(s) and not g(n): t = "cut" if any(abs(c - s["end"]) < .05 for c in cuts) else "zoom"
@@ -187,8 +218,8 @@ turn = next((f["ws"][0]["s"] for f in F if f["ws"][0]["s"] > dur * .42 and TURN.
 theme = {"accent": a.accent}; a.mode and theme.update(mode=a.mode)
 if a.accent == "auto":
     import palette; r = palette.choose(A["video"], show(W), a.topic, None, a.logo); theme = {"accent": r["accent"], "mode": a.mode or r["mode"], "why": r["why"]}; print(f"colour: {r['accent']} because it " + ", ".join(r["why"]) + (". Runners-up: " + ", ".join(x["accent"] for x in r["ranked"][1:3]) if r["ranked"] else "") + "\n")
-Z = {"source": os.path.relpath(A["video"], base), "clips": clips, "size": [OW, OH], "theme": theme, "music": {"file": a.music, "switchAt": round(turn, 1)} if a.music != "none" else "none", "scenes": S}
+Z = {"source": os.path.relpath(A["video"], base), **({"style": style} if style != "kinetic" else {}), "clips": clips, "size": [OW, OH], "theme": theme, "music": {"file": a.music, "switchAt": round(turn, 1)} if a.music != "none" else "none", "scenes": S}
 if crop: Z["crop"] = crop
 json.dump(Z, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-for s, w in log_: h = (s.get("captions") or [{}])[0].get("hero") or {}; print(f"{s['start']:6.2f}-{s['end']:5.2f} {s['type']:<9} {' '.join(x[0] for x in h.get('words', [])) or '-':<18} {h.get('anim',''):<8} -> {s.get('transition','end'):<6} {w}")
+for s, w in log_: h = (s.get("captions") or [{}])[0].get("hero") or s.get("title") or s; print(f"{s['start']:6.2f}-{s['end']:5.2f} {s['type']:<9} {(' '.join(x[0] for x in h.get('words', [])) or '-')[:22]:<22} {h.get('anim',''):<8} -> {s.get('transition','end'):<6} {w}")
 g = sum(s["end"] - s["start"] for s in S if s["type"] == "talk") / S[-1]["end"]; print(f"\n{a.out}: {len(S)} scenes, speaker on screen {g:.0%}, music turns at {turn:.1f}s\nNow run review.py, then read every headline aloud and fix spelling.")

@@ -51,10 +51,11 @@ SCRIPTS = [("bengali", r"[\u0980-\u09ff]"), ("devanagari", r"[\u0900-\u097f]"), 
            ("arabic", r"[\u0600-\u06ff\u0750-\u077f]"), ("thai", r"[\u0e00-\u0e7f]"), ("japanese", r"[\u3040-\u30ff]"), ("korean", r"[\uac00-\ud7af]"), ("chinese", r"[\u4e00-\u9fff]"), ("cyrillic", r"[\u0400-\u04ff\u0370-\u03ff]")]
 OTHER = {"arabic": "cairo/Cairo%5Bslnt,wght%5D.ttf", "thai": "notosansthai/NotoSansThai%5Bwdth,wght%5D.ttf", "japanese": "notosansjp/NotoSansJP%5Bwght%5D.ttf", "korean": "notosanskr/NotoSansKR%5Bwght%5D.ttf", "chinese": "notosanssc/NotoSansSC%5Bwght%5D.ttf", "cyrillic": "onest/Onest%5Bwght%5D.ttf"}
 
+STYLE_FONTS = [("Montserrat", "Montserrat.ttf", "100 900", {}), ("Anybody", "Anybody.ttf", "100 900", {"stretch": "50% 150%"}), ("InterI", "Inter-Italic.ttf", "100 900", {"style": "italic"}), ("ArimoI", "Arimo-Italic.ttf", "400 700", {"style": "italic"}), ("BarlowC", "BarlowCondensed-Bold.ttf", "700", {}), ("Jost", "Jost.ttf", "100 900", {}), ("Pinyon", "PinyonScript-Regular.ttf", "400", {}), ("Allura", "Allura-Regular.ttf", "400", {})]
 def pick_fonts(text, custom=None):
     """bundled Anek Bangla covers Bangla + Latin; sibling fonts are fetched for other scripts"""
     b = os.path.join(SKILL, "assets/fonts/")
-    faces = [{"family": "KRE", "file": b + "AnekBangla.ttf", "weight": "100 800", "stretch": "75% 125%"}, {"family": "Inter", "file": b + "Inter.ttf", "weight": "100 900"}]
+    faces = [{"family": "KRE", "file": b + "AnekBangla.ttf", "weight": "100 800", "stretch": "75% 125%"}, {"family": "Inter", "file": b + "Inter.ttf", "weight": "100 900"}] + [{"family": n, "file": b + f, "weight": w, **x} for n, f, w, x in STYLE_FONTS]
     fam = ["KRE"]; hw, lw = 720, 430
     found = [s for s, rx in SCRIPTS if s != "bengali" and re.search(rx, text)]
     if "japanese" in found: found = [f for f in found if f != "chinese"]

@@ -60,9 +60,21 @@ def resolve(theme, analysis=None):
     theme = dict(theme or {}); a = theme.get("accent", "green"); mode = theme.get("mode", "light")
     if a == "green" and mode == "light": full = make_theme(140, mode); full.update(hi="#8bea2f", lo="#3cba12", fhi="#8bea2f", flo="#3cba12", pill="#a9ec3c", pillhi="#c4f76a", band="#bdfb5e", bg1="#e0fcd6", bg2="#f1ffed", land="#cbedbb", landline="#a9d897", leak=["#4dff00", "#eaffd0"], leak2=["#3a00ff", "#e9e2ff"], split=["#bfe4ff", "#ead9fc", "#fdd3e0"], route="#1d6b0c")
     elif isinstance(a, str) and a.startswith("#"): full = make_theme(float(to_lch(rgb(a))[2]), mode)
+    elif isinstance(a, (int, float)): full = make_theme(float(a), mode)
     elif a in NAMES: full = make_theme(NAMES[a], mode)
     else: die(f"theme accent must be auto, a hex colour, or one of: {', '.join(NAMES)}")
     return {**full, **{k: v for k, v in theme.items() if k not in ("why",)}}
+
+# ---------- style packs: signature hue, and every colour as OKLCH relative to it ----------
+STYLES = {"neon": 250, "glow": 102, "canvas": 312, "studio": 38}
+STYLE_MODE = {"neon": "dark", "glow": "dark", "canvas": "light", "studio": "light"}
+_BASE = dict(c0=(.95, .06, 200), c1=(.84, .135, 218), c2=(.55, .24, 262), c3=(.45, .2, 275), tint=(.42, .25, 282), tint2=(.30, .20, 285), deep=(.20, .10, 275), deep2=(.26, .05, 260), cool=(.80, .05, 275), boxFill=(.24, .06, 265), world=(.55, .19, 262), w1=(.55, .24, 262), w2=(.90, .15, 200), p1=(.90, .12, 200), p2=(.62, .2, 255))
+_OWN = {"neon": {}, "glow": dict(c0=(.97, .10, 102), c1=(.925, .192, 102), c2=(.82, .17, 88), c3=(.70, .16, 70), tint=(.60, .13, 90), tint2=(.40, .09, 85), deep=(.22, .04, 95), deep2=(.27, .045, 95), cool=(.95, .03, 95), boxFill=(.27, .055, 105), world=(.93, .185, 102), w1=(.86, .17, 92), w2=(.30, .02, 95), p1=(.95, .17, 102), p2=(.83, .17, 82)),
+        "canvas": dict(c0=(.90, .07, 312), c1=(.71, .20, 310), c2=(.55, .27, 312), c3=(.42, .2, 312), tint=(.35, .18, 305), tint2=(.25, .12, 305), deep=(.19, .06, 305), deep2=(.25, .06, 305), cool=(.92, .02, 305), boxFill=(.22, .06, 305), world=(.545, .185, 31), w1=(.55, .285, 320), w2=(.93, .19, 104), p1=(.94, .185, 104), p2=(.83, .17, 80)),
+        "studio": dict(c0=(.87, .15, 78), c1=(.755, .18, 56), c2=(.64, .225, 36), c3=(.55, .22, 28), tint=(.30, .03, 250), tint2=(.22, .02, 250), deep=(.18, .03, 40), deep2=(.24, .03, 40), cool=(.9, .02, 250), boxFill=(.22, .04, 40), world=(.62, .21, 36), w1=(.64, .22, 36), w2=(.87, .15, 78), p1=(.87, .15, 78), p2=(.66, .21, 40))}
+def style_colors(style, hue=None):
+    d = 0 if hue is None else hue - STYLES[style]; o = {k: hexc(L, C, (h + d) % 360) for k, (L, C, h) in {**_BASE, **_OWN[style]}.items()}
+    o["cards"] = [o["c2"], "#c41f2c", "#d99a1b", "#7a2be0", "#15936e", "#d1408f"]; o["layers"] = ["#2f63cc", "#bf2430", "#36b39b", "#9ccb28", "#e07a1f"]; return o
 
 def recolor_prop(src, out, hue, lo):
     """turn the lime parts of a bundled prop into the theme colour; everything else stays as it is"""
@@ -74,7 +86,7 @@ def recolor_prop(src, out, hue, lo):
         if not bad.any(): break
         nC = np.where(bad, nC * .85, nC); c = lin_rgb(nL, nC, nh)
     im[..., 2::-1] = (f * (1 - w[..., None]) + enc(c) * 255 * w[..., None]).round().clip(0, 255).astype(np.uint8); cv2.imwrite(out, im, [cv2.IMWRITE_WEBP_QUALITY, 92])
-KEEP_COLOR = {"globe", "cash", "house", "passport", "gradcap", "coins", "hourglass"}
+KEEP_COLOR = {"globe", "cash", "house", "passport", "gradcap", "coins", "hourglass", "burger", "ice", "camera", "folder", "rope", "wand", "nib"}
 
 # ---------- reading the footage ----------
 TOPICS = [("money and growth", {"green": 1, "gold": .7, "teal": .5}, r"টাকা|আয়|ইনকাম|ব্যবসা|বিজনেস|সেল|লাভ|money|cash|income|earn|business|profit|sales|invest|finance|revenue|पैसा|dinero"),

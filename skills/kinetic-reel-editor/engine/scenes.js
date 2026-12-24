@@ -7,14 +7,16 @@ function bandFx(sc,root){const b=sc.band===false?null:el(root,'band');const y1=(
 
 /* ---------- talk: the person on camera ---------- */
 function talk(sc,root){
-  const cam=el(root,'fill',{transformOrigin:`${(sc.focus?.[0]??.5)*100}% ${(sc.focus?.[1]??.38)*100}%`}),bg=el(cam,'media',{},'','img');
+  const cam=el(root,'fill',{transformOrigin:`${(sc.focus?.[0]??.5)*100}% ${(sc.focus?.[1]??.38)*100}%`}),bg=el(cam,'media',{},'','img'),own=STYLE&&sc.grade!==false;
+  if(own&&STYLE.tint)for(const c of STYLE.tint())el(cam,'fill',{...c,opacity:(c.opacity??1)*(sc._matte?1:.38)*(c.mixBlendMode==='multiply'?PLAN._dim??1:1)});
   const caps=(sc.captions||[]).concat((sc.elements||[]).filter(e=>e.type==='tag').map(e=>({...e,y:.15})));
   const isTop=c=>c.y==='head'||(c.y??.18)<.45,top=caps.filter(isTop),bot=caps.filter(c=>!isTop(c));
   const mk=(css)=>el(root,'fill',css);
-  const sT=top.length&&sc.scrim!==false?mk({background:'linear-gradient(180deg,rgba(34,40,37,.96) 0%,rgba(44,52,49,.86) 14%,rgba(60,70,68,.55) 27%,rgba(70,80,78,0) 46%)'}):null;
-  const behind=el(root,'fill'),needFg=caps.some(c=>c.depth)||sT;
-  const cam2=needFg?el(root,'fill',{transformOrigin:cam.style.transformOrigin}):null,fg=cam2?el(cam2,'media',{maskSize:'100% 100%',maskMode:'luminance'},'','img'):null;
-  const sB=bot.length&&sc.scrim!==false?mk({background:'linear-gradient(0deg,rgba(10,12,10,.93) 0%,rgba(16,18,15,.80) 16%,rgba(22,24,20,.42) 32%,rgba(22,24,20,0) 50%)'}):null;
+  const sT=!STYLE&&top.length&&sc.scrim!==false?mk({background:'linear-gradient(180deg,rgba(34,40,37,.96) 0%,rgba(44,52,49,.86) 14%,rgba(60,70,68,.55) 27%,rgba(70,80,78,0) 46%)'}):null;
+  const behind=el(root,'fill'),needFg=caps.some(c=>c.depth)||(sc.elements||[]).some(e=>e.depth)||sT||(own&&STYLE.tint&&sc._matte);
+  const cam2=needFg?el(root,'fill',{transformOrigin:cam.style.transformOrigin}):null,fg=cam2?el(cam2,'media',{maskSize:'100% 100%',maskMode:'luminance'},'','img'):null;if(own&&STYLE.light)(fg||bg).style.filter=lightFilter();
+  const sB=!STYLE&&bot.length&&sc.scrim!==false?mk({background:'linear-gradient(0deg,rgba(10,12,10,.93) 0%,rgba(16,18,15,.80) 16%,rgba(22,24,20,.42) 32%,rgba(22,24,20,0) 50%)'}):null;
+  if(own&&sc.scrim!==false)for(const c of STYLE.over())mk(c);
   const front=el(root,'fill');const z=sc.zoom||[1,1.1];
   const load=async t=>{const s=PLAN._frames(sc,t);const jobs=[];if(bg._s!==s.rgb){bg._s=s.rgb;bg.src=s.rgb;jobs.push(bg.decode())}
     if(fg){fg.style.display=s.matte?'block':'none';if(s.matte&&fg._s!==s.rgb){fg._s=s.rgb;fg.src=s.rgb;const m=new Image();m.src=s.matte;jobs.push(fg.decode(),m.decode());fg._m=m;st(fg,{maskImage:`url("${s.matte}")`})}}await Promise.all(jobs.map(j=>j.catch(()=>{})))};

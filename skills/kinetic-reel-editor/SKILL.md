@@ -1,13 +1,25 @@
 ---
 name: kinetic-reel-editor
-description: Turns any talking video into a finished kinetic-typography reel, making every creative choice itself - accent colours picked from the footage, topic or logo, the words worth showing, a scene, prop, animation and transition for each phrase, matched sound effects and music. Big gradient captions land on the voice, headlines tuck behind the speaker, objects pop in and turn to dust, maps fly, glow and light-leak transitions. Use it whenever a user gives a video and wants it edited, captioned, made viral, or turned into a reel, Short, TikTok or ad, or says "edit this", "same style", "eta edit kore dao" - in Bangla, English, Hindi or any language, even if they give no instructions at all.
+description: Turns any talking video into a finished reel in one of five professional styles - kinetic (big gradient words, 3D props), neon (dark violet, glass and glowing blue type), glow (lit yellow vlog captions, whip cuts), canvas (flat red or white motion-graphics world, list bars), studio (orange italic type, white studio numbers). Picks style, colours, words, scenes, animations, transitions, sound effects and music itself, all timed to the voice. Use it whenever a user gives a video and wants it edited, captioned, made viral, or turned into a reel, Short, TikTok or ad, asks for motion graphics or one of these styles, or says "edit this", "same style", "eta edit kore dao" - in Bangla, English, Hindi or any language, even with no instructions at all.
 ---
 
 # Kinetic Reel Editor
 
-Give it a talking video and it returns a finished vertical reel. The look (type, motion, sound) is fixed and measured; the choices (colour, words, scenes, animations) are made fresh for each video. Scripts produce a strong first cut. You are the editor who makes it great.
+Give it a talking video and it returns a finished vertical reel. Each look (type, motion, sound) is fixed and measured; the choices (style, colour, words, scenes, animations) are made fresh for each video. Scripts produce a strong first cut. You are the editor who makes it great.
 
 `SKILL` below is this folder. Work in your own directory and never write inside `SKILL`.
+
+## Pick the style
+
+| style | look | best for |
+|---|---|---|
+| `kinetic` | big gradient words, 3D props, maps | offers, education, ads |
+| `neon` | dark violet room, glowing cyan type, glass, orbiting lights | creators, tech, business |
+| `glow` | natural footage, lit yellow boxes, whip cuts | places, food, products, vlogs |
+| `canvas` | flat red or white world, purple list bars, live waveform | tips, tools, features |
+| `studio` | orange italic type, white studio with big numbers | advice, numbered lessons |
+
+Use what the user names or shows. Otherwise pass `--style auto`, which decides from the footage and topic, and tell the user they can ask for another. For any style except `kinetic`, read `references/styles.md` before editing the plan.
 
 ## Workflow
 
@@ -15,7 +27,7 @@ Give it a talking video and it returns a finished vertical reel. The look (type,
 
 **2. First cut**
 ```
-python3 SKILL/scripts/reel.py video.mp4 --lang bn --out job
+python3 SKILL/scripts/reel.py video.mp4 --lang bn --style auto --out job
 ```
 This transcribes, studies the footage, picks the colour, directs the edit, reviews it and makes a contact sheet. Pass whatever the user gave you: `--logo logo.png` (brand colour wins over everything), `--photos folder`, `--topic "..."`, `--script script.txt` (exact words), `--srt captions.srt` (skips speech recognition), `--tighten` (cuts dead air), `--size 1920x1080`, `--home Bangladesh` (where map routes start).
 
@@ -23,7 +35,7 @@ This transcribes, studies the footage, picks the colour, directs the edit, revie
 
 **3. Fix the words first.** Read `job/words.txt` against the meaning. Recognition always gets some wrong, and a misspelled headline is the worst mistake a reel can have. Put corrections in `job/fix.txt`, one `wrong=right` per line, then
 ```
-python3 SKILL/scripts/direct.py job/analysis.json --out job/plan.json --fix job/fix.txt
+python3 SKILL/scripts/direct.py job/analysis.json --out job/plan.json --style neon --fix job/fix.txt
 ```
 Ask the user only when a name, price or number is truly unclear.
 
@@ -40,20 +52,22 @@ The score measures pace and timing, not taste. Look at the stills yourself, and 
 ```
 python3 SKILL/scripts/render.py job/plan.json job/final.mp4
 ```
-About 4 minutes per minute of video on two cores. If commands time out, run it in the background, or render `--range 0-15`, `15-30` and so on.
+About 5 minutes per minute of video on two cores. If commands time out, run it in the background, or render `--range 0-15`, `15-30` and so on.
 
 Tell the user the colour you chose and why, what you corrected, and anything you had to guess.
 
 ## Rules that make it look right
 
 1. **The voice drives everything.** Hero words appear when they are spoken, up to 0.1 s early, never late.
-2. **1-3 big words per caption**: the ones to remember. Little words go small in `lead` and `tail`. Never caption everything.
+2. **1-3 big words per caption**: the ones to remember. Little words go small in `lead` and `tail`. In `kinetic` never caption everything; the other styles do show nearly every word.
 3. **New picture every 1.5-4 seconds**, about half speaker, half graphics. Leave one or two shots without text.
 4. **Pictures match meaning**, and negatives look negative: red, dust, slam.
-5. **Special animations stay special.** `rise` is the default; use `letters`, `slam`, `wipe` or `count` on about one headline in three.
+5. (kinetic) **Special animations stay special.** `rise` is the default; use `letters`, `slam`, `wipe` or `count` on about one headline in three.
 6. **Sound is automatic.** Every word, object and transition already has its effect.
 
 ## Colour
+
+`neon`, `glow`, `canvas` and `studio` keep their signature colour unless you pass `--accent auto`, a name or a hex. What follows applies to `kinetic`, and to the others with `--accent auto`.
 
 `reel.py` separates the speaker from the background, reads the hues in both, and scores ten accents on contrast with the shot, distance from the speaker's clothes, and fit with the topic. The full theme is built from the winner, including props, maps and transitions. The choice and reasons are printed and saved in the plan.
 
@@ -63,7 +77,7 @@ If the user asks for the original look, use `"accent": "green"`.
 
 ## Pictures
 
-Works with none. Ask for photos only when the video is about something specific the user must supply. 29 recolourable 3D props are bundled (`prop:name`): bell books briefcase bulb calendar calendar2026 calendar2027 cash chart chartdown chat clock coins globe gradcap headset hourglass house laptop lock magnifier mic passport plane rocket shield shop target trophy.
+Works with none. Ask for photos only when the video is about something specific the user must supply. 38 recolourable 3D props are bundled (`prop:name`): bell books briefcase bulb burger calendar calendar2026 calendar2027 camera cash chart chartdown chat clock coins cooler folder globe gradcap headset hourglass house ice keyboard laptop lock magnifier mic nib passport plane rocket rope shield shop target trophy wand.
 
 `python3 SKILL/scripts/cutout.py photo.jpg item.png` turns a product photo into a prop. If an image generation tool is connected, use it for realistic b-roll. Never present an invented picture as the user's real product, customer or place.
 

@@ -23,9 +23,9 @@
   <a href="https://aminulzisan.github.io/kinetic-reel-editor/"><b>▶ Watch the samples with sound</b></a>
 </p>
 
-## Sample
+## Samples
 
-Two talking videos, edited with this skill. Click either one to watch it with sound.
+Two talking videos, edited in the `kinetic` style. Click either one to watch it with sound.
 
 | English, 26 seconds | Bangla, 49 seconds |
 | :---: | :---: |
@@ -45,13 +45,25 @@ Two talking videos, edited with this skill. Click either one to watch it with so
 | **Big hero words** | **Recoloured props** | **Red for negatives** |
 | <img src="docs/samples/frame-4.jpg" alt="English is a MUST headline above the speaker" width="230"> | <img src="docs/samples/frame-5.jpg" alt="3D calendar in the reel's accent colour" width="230"> | <img src="docs/samples/frame-6.jpg" alt="Red alert headline behind the speaker" width="230"> |
 
+## Five styles
+
+| Style | Look | Good for |
+| --- | --- | --- |
+| `kinetic` | Big gradient words, 3D props, maps, glow transitions | Offers, education, ads, any language |
+| `neon` | Dark violet room, glowing blue type, glass panels, orbiting lights | Creators, AI, tech, business |
+| `glow` | Natural footage, lit yellow words in boxes, whip cuts | Places, food, events, vlogs, products |
+| `canvas` | A flat red or white world the camera travels through, with list bars | Tips, tools, features, step lists |
+| `studio` | Orange italic type on dim footage, white scenes with big numbers | Advice, lessons, numbered points |
+
+Name a style when you ask, or let the skill choose from your footage and topic. [styles.md](skills/kinetic-reel-editor/references/styles.md) covers every option.
+
 ## What it does
 
 - **Captions on the voice.** Each word appears when it is spoken. Only the words worth remembering go big.
 - **Text behind the speaker.** The person is cut out of the shot so headlines can sit behind them.
-- **A picture for each idea.** 29 bundled 3D props, animated map routes, photo b-roll, phone feeds, option grids and blueprint drawings.
+- **A picture for each idea.** 38 bundled 3D props, animated map routes, photo b-roll, list bars, glass panels, sound waves and more.
 - **Colour chosen for your video.** It reads the footage, topic or logo and picks an accent. Props, maps and transitions follow it.
-- **Sound included.** 14 effects matched to the motion, plus music that dips under the voice.
+- **Sound included.** 32 effects matched to the motion, and a music bed for each style that dips under the voice.
 - **It checks itself.** A review step scores pace and timing, and the renderer warns about covered faces and cut-off text.
 - **You stay in control.** The whole edit is one readable `plan.json` you or your agent can change.
 
@@ -86,14 +98,14 @@ Python 3.9+, [FFmpeg](https://ffmpeg.org/download.html), about 1 GB of free spac
 
 Send your agent a video and say what you want, or just say "edit this":
 
-> Edit interview.mp4 into a reel. It's in Bangla. Use our logo colour.
+> Edit interview.mp4 into a reel in the neon style. It's in Bangla.
 
 ### Without an AI agent
 
 ```bash
 cd skills/kinetic-reel-editor        # or the unzipped folder
 bash scripts/setup.sh
-python3 scripts/reel.py video.mp4 --lang en --render --out job
+python3 scripts/reel.py video.mp4 --lang en --style auto --render --out job
 ```
 
 The result is `job/final.mp4`. For a better edit, leave out `--render`, fix misheard words, improve `job/plan.json`, then render it.
@@ -103,6 +115,7 @@ The result is `job/final.mp4`. For a better edit, leave out `--render`, fix mish
 | Option | What it does |
 | --- | --- |
 | `--lang bn` | Spoken language (`auto` guesses) |
+| `--style neon` | `kinetic`, `neon`, `glow`, `canvas`, `studio`, or `auto` to let it choose |
 | `--logo logo.png` | Use your brand colour |
 | `--accent blue` | Pick the colour yourself |
 | `--photos folder` | Use your own photos as b-roll |
@@ -116,7 +129,7 @@ The result is `job/final.mp4`. For a better edit, leave out `--render`, fix mish
 ```mermaid
 flowchart LR
   A[Talking video] --> B[Transcribe and study footage]
-  B --> C[Pick colour]
+  B --> C[Pick style and colour]
   C --> D[Direct scenes in plan.json]
   D --> E[Review timing]
   E --> F[Agent improves the plan]
@@ -127,6 +140,7 @@ flowchart LR
 | --- | --- |
 | [SKILL.md](skills/kinetic-reel-editor/SKILL.md) | The workflow the agent follows |
 | [director.md](skills/kinetic-reel-editor/references/director.md) | How to make good editing choices |
+| [styles.md](skills/kinetic-reel-editor/references/styles.md) | The styles and their graphics |
 | [plan-format.md](skills/kinetic-reel-editor/references/plan-format.md) | Every scene, caption and element option |
 | [annotated-plan.json](skills/kinetic-reel-editor/examples/annotated-plan.json) | An example plan |
 
@@ -151,7 +165,7 @@ The bundled props, sounds and music are free to use in commercial videos. You ne
 Yes. The default is vertical 1080x1920 at 30 fps. Other sizes work with `--size`.
 
 **How long does rendering take?**
-About 4 minutes per minute of video on two cores. It varies by machine.
+About 5 minutes per minute of video on two cores. It varies by machine.
 
 ## Contributing
 

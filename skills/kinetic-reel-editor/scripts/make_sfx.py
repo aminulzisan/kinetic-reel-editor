@@ -153,3 +153,56 @@ sw = swept_noise(d, lambda t: 200 + 2600 * float(np.exp(-((t - pk) / .08) ** 2 /
 z = tap(900, 58, .16); sw[n_(.20):n_(.20) + len(z)] += z * 1.4
 save("drop", room(sw, .12), -6)
 print("sfx:", sorted(os.listdir(OUT)))
+
+# ---------------------------------------------------------------- style kits (neon, glow, canvas, studio)
+def tone(f, d, dec, a=1.0, harm=(1,)): t = T(d); return a * sum(h * np.sin(2 * np.pi * f * (k + 1) * t) for k, h in enumerate(harm)) * np.exp(-t * dec) * np.minimum(1, t / .002)
+def put(buf, x, t0): i = n_(t0); n = min(len(x), len(buf) - i); buf[i:i + n] += x[:n]; return buf
+# blip: one UI row appears (6 kHz ping, 8 ms)
+save("blip", room(put(tone(6000, .09, 75, .8), .25 * filt(noise(.03), "highpass", 3000) * np.exp(-T(.03) * 260), 0), .18, .25, 2500), -15)
+# arp: glowing word. three rising notes that ring (330, 495, 735 Hz)
+a = np.zeros(n_(.75))
+for i, (f, g_) in enumerate(((330, .8), (495, .9), (735, 1))): put(a, tone(f, .55, 5.5 if i == 2 else 9, g_, (1, .22, .06)), i * .072)
+save("arp", room(a, .28, .5), -11)
+# type: soft key. three takes so a sentence never machine-guns
+for i, (lo, hi, th) in enumerate(((1600, 7000, 190), (2100, 8500, 160), (1300, 5600, 220))):
+    d = .06; x = filt(noise(d), "bandpass", [lo, hi]) * np.exp(-T(d) * 150); put(x, .7 * filt(noise(.03), "bandpass", [lo, hi]) * np.exp(-T(.03) * 260), .022); x += .3 * np.sin(2 * np.pi * th * T(d)) * np.exp(-T(d) * 120)
+    save(f"type{i+1}", room(x, .08, .12), -13)
+# flick: a scattered word lights up (5-14 kHz puff)
+d = .1; save("flick", room(filt(noise(d), "bandpass", [5000, 14000]) * env([(0, 0), (.006, 1), (.022, .35), (d, 0)], d), .15, .2, 2000), -17)
+# click: thin double edge
+d = .05; save("click", room(filt(noise(d), "highpass", 3500) * np.exp(-T(d) * 210) + .25 * tone(2400, d, 120), .06, .1), -13)
+# bloop: a box or badge swings in (rising sine)
+d = .16; save("bloop", room(sweep([(0, 360), (.05, 620), (.11, 980), (d, 1080)], d) * env([(0, 0), (.01, 1), (.09, .7), (d, 0)], d), .14, .25), -11)
+# whip: spinning cut. dense mid noise that swells and tears
+d = .8; pk = .34; b3 = lambda t: np.where(t < pk, np.exp(-((t - pk) / .12) ** 2 / 2), np.exp(-((t - pk) / .15) ** 2 / 2))
+w1 = swept_noise(d, lambda t: 300 + 3800 * float(b3(np.array(t))), lo=90); fl = 1 + .35 * np.sin(2 * np.pi * 23 * T(d)); pan = 1 / (1 + np.exp(-(T(d) - pk) * 16))
+save("whip", np.stack([w1 * fl * (1.2 - .8 * pan), w1 * (2 - fl) * (.4 + .8 * pan)], 1) * b3(T(d))[:, None], -4)
+# zip: quick rise (240 Hz to 1 kHz in 50 ms)
+d = .09; save("zip", room(sweep([(0, 240), (.018, 480), (.045, 900), (d, 1020)], d) * env([(0, 0), (.004, 1), (.05, .8), (d, 0)], d), .12, .2), -7)
+# climb: five bubbles stepping up
+d = .5; c = np.zeros(n_(d))
+for i in range(5): u_ = .07; f = 430 * 1.11 ** i; put(c, sweep([(0, f * .7), (.02, f), (u_, f * 1.22)], u_) * env([(0, 0), (.006, 1), (.04, .6), (u_, 0)], u_), i * .06)
+save("climb", room(c, .18, .3), -9)
+# ratchet: camera travelling across the canvas
+d = .5; c = np.zeros(n_(d))
+for i in range(10): put(c, filt(noise(.018), "bandpass", [2600, 12000]) * np.exp(-T(.018) * 280) * (.5 + .5 * np.sin(np.pi * i / 9)), i * .048)
+save("ratchet", room(c, .1, .15), -14)
+# bell: a tile or chapter lands (two-note chord, metallic partials)
+d = 1.1; c = np.zeros(n_(d))
+for f, t0, g_ in ((523, 0, .9), (784, .0, .5), (698, .075, 1), (1396, .075, .35)): put(c, tone(f, .9, 5.2, g_, (1, .0, .16, .05)), t0)
+save("bell", room(c, .3, .6), -13)
+# swish: cloth-like slide of a card
+d = .45; sw2 = swept_noise(d, lambda t: 900 + 9000 * float(np.exp(-((t - .17) / .09) ** 2 / 2)), lo=500, pink=False) * np.exp(-((T(d) - .17) / .085) ** 2 / 2); save("swish", room(sw2, .12), -12)
+# flutter: defocus cut (three shutter-like grains falling 6k to 1k)
+d = .16; c = np.zeros(n_(d))
+for t0, hi, g_ in ((.0, 9000, .7), (.035, 6000, 1), (.082, 3400, .6)): x = .034; y = filt(noise(x), "bandpass", [900, hi]) * np.hanning(n_(x)); put(c, (y + .5 * sweep([(0, hi * .4), (x, 1000)], x) * np.hanning(n_(x))) * g_, t0)
+save("flutter", room(c, .12, .2), -10)
+# clack: a layer lands on the desk
+d = .3; c = np.zeros(n_(d)); [put(c, tone(f, .12, 48, g_), .0) for f, g_ in ((5200, .30), (7300, .22), (9800, .15))]; put(c, sweep([(0, 5600), (.02, 3900)], .03) * np.exp(-T(.03) * 120) * .4, 0); put(c, sweep([(0, 150), (.05, 62), (.14, 55)], .14) * np.exp(-T(.14) * 22) * .9, 0)
+save("clack", room(c, .16, .25), -10)
+# scribble: marker drawing a line
+d = .7; m_ = filt(noise(d), "bandpass", [700, 3600]); m_ *= (.45 + .55 * np.abs(np.sin(2 * np.pi * 7.5 * T(d)))) * env([(0, 0), (.04, 1), (.6, .8), (d, 0)], d); save("scribble", room(m_, .06, .1), -17)
+# riseboom: chapter change. swell, hit, long low tail
+d = 1.7; h = .62; c = np.zeros(n_(d)); r_ = swept_noise(h, lambda t: 120 + 2600 * (t / h) ** 2.4, lo=50) * (T(h) / h) ** 2.2; put(c, r_, 0); put(c, sweep([(0, 190), (.05, 80), (.2, 50), (1.05, 42)], 1.05) * np.exp(-T(1.05) * 3.4) * 1.5, h - .01)
+save("riseboom", room(c, .16, .5), -6)
+print("style kits:", len(os.listdir(OUT)), "sounds in total")
