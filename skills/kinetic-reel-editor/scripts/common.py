@@ -27,12 +27,13 @@ def die(msg): sys.exit("ERROR: " + msg)
 def log(*a): print(*a, file=sys.stderr, flush=True)
 
 def free_gb():
-    """memory that can be used now, in GB; None when the system does not say"""
+    """memory that can be used now, in GB; None when the system does not say. Windows also limits what programs may reserve, and a worker
+    reserves twice what it uses, on top of 1.5 GB for the main program, so the smaller of the two answers counts"""
     try:
         if os.name == "nt":
             import ctypes
             class M(ctypes.Structure): _fields_ = [("n", ctypes.c_ulong), ("load", ctypes.c_ulong)] + [(k, ctypes.c_ulonglong) for k in ("total", "avail", "tp", "ap", "tv", "av", "ax")]
-            m = M(); m.n = ctypes.sizeof(M); ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m)); return m.avail / 2 ** 30 or None
+            m = M(); m.n = ctypes.sizeof(M); ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m)); return max(.1, min(m.avail, (m.ap - 1.5 * 2 ** 30) / 2.1) / 2 ** 30)
         with open("/proc/meminfo") as f: return int(re.search(r"MemAvailable:\s+(\d+)", f.read())[1]) / 2 ** 20
     except Exception: return None
 

@@ -297,7 +297,12 @@ def main():
         b.close()
     f0, f1 = round(lo * fps), round(hi * fps); J = max(1, min(a.jobs, (f1 - f0) // 30 or 1)); E = np.linspace(f0, f1, J + 1).astype(int); t0 = time.time(); log(f"rendering {f1-f0} frames with {J} workers")
     jobs = [(P, ROOTS, int(E[i]), int(E[i + 1]), f"{work}/seg{i}.mp4") for i in range(J)]
-    with ProcessPoolExecutor(J) as ex: segs = list(ex.map(worker, jobs))
+    with ProcessPoolExecutor(J) as ex: fs = [ex.submit(worker, j) for j in jobs]; bad = [i for i, f in enumerate(fs) if f.exception()]
+    if bad and J > 1:  # usually too little memory for them all at once
+        log(f"{len(bad)} of {J} parts failed ({(str(fs[bad[0]].exception()) or 'no reason given').splitlines()[0][:90]}); making them again one at a time")
+        for i in bad:
+            with ProcessPoolExecutor(1) as ex: fs[i] = ex.submit(worker, jobs[i])
+    segs = [f.result() for f in fs]
     open(f"{work}/segs.txt", "w", encoding="utf-8").write("".join(f"file '{s}'\n" for s in segs)); mix(P, r["sfx"], dur, base, work, f"{work}/mix.wav")
     run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", 0, "-i", f"{work}/segs.txt", "-ss", lo, "-t", hi - lo, "-i", f"{work}/mix.wav", "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", "-shortest", a.out])
     json.dump(r["sfx"], open(f"{work}/sfx_used.json", "w", encoding="utf-8")); print(f"{a.out}  {probe(a.out)['duration']:.2f}s, {len(r['sfx'])} sound cues, rendered in {time.time()-t0:.0f}s")

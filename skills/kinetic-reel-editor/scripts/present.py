@@ -22,7 +22,7 @@ def readwav(p, sr=8000):
 def cut_points(P, dur):
     """Where the edit joins two pieces of footage, plus the scene changes."""
     c, t = {0.0, dur}, 0
-    for a, b in P.get("clips", []): t += b - a; c.add(min(t, dur))
+    for k in P.get("clips", []): t += k["out"] - k["in"] if isinstance(k, dict) else k[1] - k[0]; c.add(min(t, dur))
     for s in P["scenes"]: c.add(float(s["start"]))
     c = sorted(c); return [x for i, x in enumerate(c) if i == 0 or x - c[i - 1] > .25]
 

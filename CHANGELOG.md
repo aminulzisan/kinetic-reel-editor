@@ -11,6 +11,7 @@ A sixth style.
 - `present.py` puts a finished reel inside a presentation frame with its own moving timeline
 - `--style auto` can choose `aqua` for courses, schools and services
 - When the browser keeps failing to capture a frame, the render reopens it and carries on instead of stopping
+- Render workers are now counted by the memory Windows lets programs reserve, and a part that fails is made again on its own
 
 ## 1.1.1
 

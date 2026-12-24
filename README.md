@@ -25,25 +25,26 @@
 
 ## Samples
 
-Seven reels, covering all six styles. Click any of them to watch it with sound.
+**New in 1.2.0:** the `aqua` style, and a framed version that shows the editing timeline. [See what changed](CHANGELOG.md).
+
+Seven reels, covering all six styles, plus the framed version. Click any of them to watch it with sound.
 
 <table>
   <tr>
-    <td width="33%" align="center"><b><code>kinetic</code> · English, 26 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/"><img src="docs/samples/cooler-preview.gif" alt="English kinetic typography reel sample: orange captions behind the speaker with an hourglass and cooler" width="100%"></a></td>
-    <td width="33%" align="center"><b><code>neon</code> · 41 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#neon"><img src="docs/samples/neon-preview.gif" alt="Neon style reel sample: glowing blue captions in a violet room" width="100%"></a></td>
-    <td width="33%" align="center"><b><code>glow</code> · 23 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#glow"><img src="docs/samples/glow-preview.gif" alt="Glow style reel sample: lit yellow words over natural footage" width="100%"></a></td>
+    <td width="25%" align="center"><b><code>kinetic</code> · English, 26 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/"><img src="docs/samples/cooler-preview.gif" alt="English kinetic typography reel sample: orange captions behind the speaker with an hourglass and cooler" width="100%"></a></td>
+    <td width="25%" align="center"><b><code>neon</code> · 41 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#neon"><img src="docs/samples/neon-preview.gif" alt="Neon style reel sample: glowing blue captions in a violet room" width="100%"></a></td>
+    <td width="25%" align="center"><b><code>glow</code> · 23 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#glow"><img src="docs/samples/glow-preview.gif" alt="Glow style reel sample: lit yellow words over natural footage" width="100%"></a></td>
+    <td width="25%" align="center"><b><code>aqua</code> · 51 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#aqua"><img src="docs/samples/aqua-preview.gif" alt="Aqua style reel sample: bold white captions in a cool teal room and airy white scenes" width="100%"></a></td>
   </tr>
   <tr>
-    <td width="33%" align="center"><b><code>kinetic</code> · Bangla, 49 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#bangla"><img src="docs/samples/preview.gif" alt="Bangla kinetic typography reel sample: green captions behind the speaker, cash, laptop and headset props" width="100%"></a></td>
-    <td width="33%" align="center"><b><code>canvas</code> · 41 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#canvas"><img src="docs/samples/canvas-preview.gif" alt="Canvas style reel sample: bold type on red and white scenes with sound-wave bars" width="100%"></a></td>
-    <td width="33%" align="center"><b><code>studio</code> · 23 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#studio"><img src="docs/samples/studio-preview.gif" alt="Studio style reel sample: orange italic captions and white scenes" width="100%"></a></td>
-  </tr>
-  <tr>
-    <td width="33%" align="center"><b><code>aqua</code> · 51 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#aqua"><img src="docs/samples/aqua-preview.gif" alt="Aqua style reel sample: bold white captions in a cool teal room and airy white scenes" width="100%"></a></td>
+    <td width="25%" align="center"><b><code>kinetic</code> · Bangla, 49 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#bangla"><img src="docs/samples/preview.gif" alt="Bangla kinetic typography reel sample: green captions behind the speaker, cash, laptop and headset props" width="100%"></a></td>
+    <td width="25%" align="center"><b><code>canvas</code> · 41 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#canvas"><img src="docs/samples/canvas-preview.gif" alt="Canvas style reel sample: bold type on red and white scenes with sound-wave bars" width="100%"></a></td>
+    <td width="25%" align="center"><b><code>studio</code> · 23 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#studio"><img src="docs/samples/studio-preview.gif" alt="Studio style reel sample: orange italic captions and white scenes" width="100%"></a></td>
+    <td width="25%" align="center"><b><code>aqua</code> · framed</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#framed"><img src="docs/samples/aqua-framed-preview.gif" alt="Aqua reel inside a white presentation frame with its editing timeline playing below" width="100%"></a></td>
   </tr>
 </table>
 
-`neon` and `canvas` are the same clip edited twice. So are `glow` and `studio`.
+`neon` and `canvas` are the same clip edited twice. So are `glow` and `studio`. The framed one is the `aqua` reel inside the presentation frame.
 
 <details>
 <summary><b>See still frames from the two <code>kinetic</code> reels</b></summary>
@@ -84,6 +85,7 @@ Name a style when you ask, or let the skill choose from your footage and topic. 
 - **A picture for each idea.** 38 bundled 3D props, animated map routes, photo b-roll, list bars, glass panels, sound waves and more.
 - **Colour chosen for your video.** It reads the footage, topic or logo and picks an accent. Props, maps and transitions follow it.
 - **Sound included.** 32 effects matched to the motion, and a music bed for each style that dips under the voice.
+- **A framed version.** Any finished reel can go inside a clean frame with your handle, a follow line and its own moving timeline.
 - **It checks itself.** A review step scores pace and timing, and the renderer warns about covered faces and cut-off text.
 - **You stay in control.** The whole edit is one readable `plan.json` you or your agent can change.
 
@@ -129,6 +131,16 @@ python3 scripts/reel.py video.mp4 --lang en --style auto --render --out job
 ```
 
 The result is `job/final.mp4`. For a better edit, leave out `--render`, fix misheard words, improve `job/plan.json`, then render it.
+
+### Put it in a frame
+
+Ask your agent for the framed version and give it your handle and follow text. To do it yourself, render with `--work`, then run `present.py` on the result:
+
+```bash
+python3 scripts/render.py job/plan.json job/final.mp4 --work job/work
+python3 scripts/present.py job/plan.json job/final.mp4 job/framed.mp4 --work job/work \
+  --handle yourname --line1 "Follow for more" --line2 "NEW EVERY WEEK"
+```
 
 ### Useful options
 
