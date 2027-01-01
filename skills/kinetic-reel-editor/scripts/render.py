@@ -24,8 +24,10 @@ def serve():
 url = lambda p: "/" + urllib.parse.quote(os.path.realpath(p).replace(os.sep, "/").lstrip("/"))
 
 GRADE = "eq=contrast=1.07:saturation=1.14:brightness=0.012,unsharp=5:5:0.35"
-GRADES = {"neon": "eq=contrast=1.12:saturation=1.06:brightness=-0.01,colorbalance=rs=-.03:bs=.07:bm=.04,unsharp=5:5:0.45", "glow": "eq=contrast=1.10:saturation=1.24:brightness=0.02,unsharp=5:5:0.45", "canvas": "eq=contrast=1.10:saturation=1.12:brightness=0.0,unsharp=5:5:0.45", "aqua": "eq=contrast=1.05:saturation=0.86:brightness=0.035,colorbalance=rs=-.05:gs=.01:bs=.04:rm=-.02:bm=.02:rh=-.03:bh=.03,unsharp=5:5:0.5", "studio": "eq=contrast=1.15:saturation=0.94:brightness=-0.015,unsharp=5:5:0.55"}
-MATTE_STYLES = ("neon", "canvas", "studio", "aqua")
+GRADES = {"neon": "eq=contrast=1.12:saturation=1.06:brightness=-0.01,colorbalance=rs=-.03:bs=.07:bm=.04,unsharp=5:5:0.45", "glow": "eq=contrast=1.10:saturation=1.24:brightness=0.02,unsharp=5:5:0.45", "canvas": "eq=contrast=1.10:saturation=1.12:brightness=0.0,unsharp=5:5:0.45", "aqua": "eq=contrast=1.05:saturation=0.86:brightness=0.035,colorbalance=rs=-.05:gs=.01:bs=.04:rm=-.02:bm=.02:rh=-.03:bh=.03,unsharp=5:5:0.5", "studio": "eq=contrast=1.15:saturation=0.94:brightness=-0.015,unsharp=5:5:0.55",
+    "verdant": "eq=contrast=1.10:saturation=0.96:brightness=-0.035,colorbalance=gs=.02:gm=.015:bh=-.03,unsharp=5:5:0.45", "ember": "eq=contrast=1.10:saturation=0.84:brightness=-0.02,colorbalance=rs=-.01:bs=.03:rm=-.045:gm=.01:bh=-.04,unsharp=5:5:0.5"}
+MATTE_STYLES = ("neon", "canvas", "studio", "aqua", "verdant", "ember")
+spoken = lambda s: s["type"] in ("talk", "wave") or (s["type"] == "stage" and bool(s.get("speaker")))  # scenes that show footage
 def prep_source(P, base, work):
     """apply clips + crop + grade once, then keep only the frames the talk scenes need"""
     W, H = P["size"]; fps = P["fps"]; src = P.get("source")
@@ -81,12 +83,14 @@ def headroom(path, ext, fps, W, H):
         p.stdin.write(cv2.cvtColor(f, cv2.COLOR_BGR2RGB).tobytes()); n += 1
     p.stdin.close(); p.wait(); os.replace(out, path)
 
+BOTH = {"slide": (0, .8), "push": (.2, .34), "sweep": (.05, .6), "ghost": (.25, .44), "dive": (0, .48)}  # both shots are on screen: footage needed before and after the cut
 def frame_ranges(P, times):
     """timeline frames needed per talk scene -> source frame numbers"""
     out = []
     for i, s in enumerate(P["scenes"]):
-        if s["type"] not in ("talk", "wave"): continue
-        hold = .8 if s.get("transition") == "slide" else .34 if s.get("transition") == "push" else .06; a, b = max(0, s["start"] - (.2 if i and P["scenes"][i - 1].get("transition") == "push" else 0)), s["end"] + hold
+        if not spoken(s): continue
+        tr = lambda q: q.get("transition"); pre = BOTH.get(tr(P["scenes"][i - 1]), (0, 0))[0] if i else 0
+        a, b = max(0, s["start"] - pre), s["end"] + BOTH.get(tr(s), (0, .06))[1]
         ts = [t for t in times if a - .02 <= t <= b + .02] if times is not None else [a, b]
         if not ts: continue
         f = lambda t, hold=s.get("freezeAt", 1e9): min(P["_nframes"], max(1, int(math.floor(.5 + (s["sourceAt"] + min(t, hold) - s["start"] if "sourceAt" in s else min(t, hold)) * P["fps"])) + 1))
@@ -144,6 +148,7 @@ def assets(P, base, work):
         ROOTS.append(os.path.realpath(p)); A[s] = url(p) + f"?v={int(os.path.getmtime(p))}"
     for s in P["scenes"]:
         for i in s.get("images", []): add(i)
+        for e in s.get("elements", []): add(e.get("src")); [add(it["src"]) for it in e.get("items", []) if isinstance(it, dict) and it.get("src")]
         for it in s.get("items", []) if s["type"] == "props" else []: add(it["src"])
         for p in s.get("posts", []) + ([s["post"]] if "post" in s else []): add(p["image"]); add(p.get("avatar"))
         if s["type"] == "blueprint": add(s["src"]); add(s["src"] + "#sketch"); add((s.get("person") or s.get("pop") or {}).get("src"))
@@ -160,7 +165,7 @@ def assets(P, base, work):
         add(s.get("icon")); [add(e["src"]) for e in s.get("elements", []) if e.get("src")]
     P["_assets"] = A; P["_broll"] = B
 
-REQ = {"talk": [], "photo": ["src"], "plain": [], "grid": ["images"], "props": ["items"], "map": ["from", "to"], "phone": ["posts"], "cta": ["post"], "blueprint": ["src"], "orbit": [], "wall": ["items"], "panel": [], "world": ["stops"], "wave": [], "studio": [], "clean": [], "scenic": []}
+REQ = {"talk": [], "photo": ["src"], "plain": [], "grid": ["images"], "props": ["items"], "map": ["from", "to"], "phone": ["posts"], "cta": ["post"], "blueprint": ["src"], "orbit": [], "wall": ["items"], "panel": [], "world": ["stops"], "wave": [], "studio": [], "clean": [], "scenic": [], "stage": []}
 def validate(P):
     S = P.get("scenes") or die("plan has no scenes"); t = 0
     for i, s in enumerate(S):
@@ -170,7 +175,7 @@ def validate(P):
             if k not in s: die(f"{n}: missing '{k}'")
         if abs(s["start"] - t) > .011: die(f"{n}: starts at {s['start']} but the previous scene ends at {t}. Scenes must follow each other with no gap")
         if s["end"] - s["start"] < .4: die(f"{n}: shorter than 0.4 s")
-        if s["type"] in ("talk", "wave") and not P.get("source"): die(f"{n}: talk scenes need a 'source' video")
+        if spoken(s) and not P.get("source"): die(f"{n}: talk scenes need a 'source' video")
         if s["type"] == "grid" and len(s["images"]) != 4: die(f"{n}: grid needs exactly 4 images")
         t = s["end"]
         for c in s.get("captions", []):
@@ -185,7 +190,7 @@ def validate(P):
     return t
 
 def open_page(pw, base, P):
-    b = pw.chromium.launch(args=["--force-color-profile=srgb", "--disable-lcd-text", "--hide-scrollbars", "--font-render-hinting=none"]); W, H = P["size"]; g = b.new_page(viewport={"width": W, "height": H}); errs = []; g.on("pageerror", lambda e: errs.append(str(e)))
+    b = pw.chromium.launch(args=(["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist", "--enable-gpu-rasterization"] if os.name == "nt" and os.environ.get("KRE_GPU") != "0" else []) + ["--force-color-profile=srgb", "--disable-lcd-text", "--hide-scrollbars", "--font-render-hinting=none"]); W, H = P["size"]; g = b.new_page(viewport={"width": W, "height": H}); errs = []; g.on("pageerror", lambda e: errs.append(str(e)))
     g.goto(base + url(f"{SKILL}/engine/stage.html")); r = g.evaluate("p=>init(p)", P)
     if errs or r.get("errors"): die("\n".join(errs + r.get("errors", [])))
     return b, g, g.context.new_cdp_session(g), r
@@ -240,7 +245,7 @@ def mix(P, sfx, dur, base, work, out):
         for i, q in enumerate(e): z = min(1, q / .08); a = a + (z - a) * (.35 if z > a else .035); d[i] = a
         duck = np.interp(np.arange(N), np.arange(len(d)) * k, 1 - .42 * d)[:, None].astype(np.float32); loop = lambda x: np.tile(x, (math.ceil(N / len(x)), 1))[:N]
         if mu.get("file", "auto") == "auto":
-            st = P.get("style", "kinetic"); pair = ("soft", "drive") if st == "kinetic" else (st + "_a", st + "_b"); BPMS = {"neon": 120, "glow": 100, "canvas": 113, "studio": 96, "aqua": 110}
+            st = P.get("style", "kinetic"); st = {"verdant": "glow", "ember": "studio"}.get(st, st); pair = ("soft", "drive") if st == "kinetic" else (st + "_a", st + "_b"); BPMS = {"neon": 120, "glow": 100, "canvas": 113, "studio": 96, "aqua": 110}
             A, B = (loop(readwav(f"{SKILL}/assets/music/{n}." + ("flac" if st == "kinetic" else "ogg"))) for n in pair); bar = 4 * 60 / BPMS.get(st, 112); sw = mu.get("switchAt", dur * .5); sw = round(sw / bar) * bar; w = np.clip((np.arange(N) / sr - sw) / .06, 0, 1)[:, None].astype(np.float32); X = A * (1 - w) * .9 + B * w
         else: x = readwav(os.path.join(base, mu["file"]))[int(mu.get("from", 0) * sr):]; X = loop(x) * (.11 / (np.sqrt((x ** 2).mean()) + 1e-6))
         f = np.clip(np.arange(N) / sr / .15, 0, 1) * np.clip((dur - np.arange(N) / sr) / 1.0, 0, 1); M += X * duck * f[:, None].astype(np.float32) * g.get("music", .13) * mu.get("gain", 1)
@@ -270,11 +275,12 @@ def main():
     elif a.sheet: times = [(k + .5) * dur / a.sheet for k in range(a.sheet)]
     elif not a.out: die("give an output file, --stills or --sheet")
     if times: times = [round(t * fps) / fps for t in times]
-    import matte; cut = any(s["type"] == "talk" for s in P["scenes"]) and matte.ready()
+    import matte; cut = any(s["type"] == "talk" or (s["type"] == "stage" and spoken(s)) for s in P["scenes"]) and matte.ready()
     for s in P["scenes"]:
         if s["type"] == "talk": top = any(c.get("y", .18) == "head" or c.get("y", .18) < .45 for c in s.get("captions", [])) or any(e["type"] == "tag" for e in s.get("elements", [])); s["_matte"] = cut and s.get("matte", True) and (any(c.get("depth") for c in s.get("captions", []) + s.get("elements", [])) or (top and s.get("scrim") is not False and st == "kinetic") or (st in MATTE_STYLES and s.get("grade") is not False))
     for s in P["scenes"]:
         if s["type"] in ("talk", "wave") and not s.get("_matte") and cut and st != "kinetic": s["_look"] = True
+        if s["type"] == "stage" and spoken(s): s["_matte"] = s["speaker"].get("mode", "cut") != "card" and matte.ready(); s["_look"] = not s["_matte"] and cut
     if P.get("_base"):
         rng = [r for r in frame_ranges(P, times) if times or (r[0]["start"] < hi and r[0]["end"] > lo - 1)]; d = extract(P, work, rng); P["_work"] = url(d); ROOTS.append(os.path.realpath(d)); t0 = time.time(); import matte
         matte.matte_all([(f"{d}/frames", f"{d}/matte", x, y) for s, x, y in rng if s.get("_matte")])

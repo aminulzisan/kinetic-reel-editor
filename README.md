@@ -25,21 +25,25 @@
 
 ## Samples
 
-**New in 1.3.0:** 61 modern sound effects, matched to each moment, and support for your own sound pack. [See what changed](CHANGELOG.md).
+**New in 1.4.0:** two glowing styles, `verdant` and `ember`, with new light transitions and animated explainer scenes. [See what changed](CHANGELOG.md).
 
-Seven reels, covering all six styles. Click any of them to watch it with sound.
+Nine reels, covering all eight styles. Click any of them to watch it with sound.
 
 <table>
   <tr>
-    <td width="25%" align="center"><b><code>kinetic</code> · English, 26 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/"><img src="docs/samples/cooler-preview.gif" alt="English kinetic typography reel sample: orange captions behind the speaker with an hourglass and cooler" width="100%"></a></td>
-    <td width="25%" align="center"><b><code>neon</code> · 41 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#neon"><img src="docs/samples/neon-preview.gif" alt="Neon style reel sample: glowing blue captions in a violet room" width="100%"></a></td>
-    <td width="25%" align="center"><b><code>glow</code> · 23 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#glow"><img src="docs/samples/glow-preview.gif" alt="Glow style reel sample: lit yellow words over natural footage" width="100%"></a></td>
-    <td width="25%" align="center"><b><code>aqua</code> · 51 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#aqua"><img src="docs/samples/aqua-preview.gif" alt="Aqua style reel sample: bold white captions in a cool teal room and airy white scenes" width="100%"></a></td>
+    <td width="33%" align="center"><b><code>kinetic</code> · English, 26 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/"><img src="docs/samples/cooler-preview.gif" alt="English kinetic typography reel sample: orange captions behind the speaker with an hourglass and cooler" width="100%"></a></td>
+    <td width="33%" align="center"><b><code>verdant</code> · 21 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#verdant"><img src="docs/samples/verdant-preview.gif" alt="Verdant style reel sample: glowing green captions on a home tour with a clock on a pale scene" width="100%"></a></td>
+    <td width="33%" align="center"><b><code>ember</code> · 16 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#ember"><img src="docs/samples/ember-preview.gif" alt="Ember style reel sample: amber captions on a dark portrait, then a green light bulb scene" width="100%"></a></td>
   </tr>
   <tr>
-    <td width="25%" align="center"><b><code>kinetic</code> · Bangla, 49 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#bangla"><img src="docs/samples/preview.gif" alt="Bangla kinetic typography reel sample: green captions behind the speaker, cash, laptop and headset props" width="100%"></a></td>
-    <td width="25%" align="center"><b><code>canvas</code> · 41 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#canvas"><img src="docs/samples/canvas-preview.gif" alt="Canvas style reel sample: bold type on red and white scenes with sound-wave bars" width="100%"></a></td>
-    <td width="25%" align="center"><b><code>studio</code> · 23 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#studio"><img src="docs/samples/studio-preview.gif" alt="Studio style reel sample: orange italic captions and white scenes" width="100%"></a></td>
+    <td width="33%" align="center"><b><code>neon</code> · 41 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#neon"><img src="docs/samples/neon-preview.gif" alt="Neon style reel sample: glowing blue captions in a violet room" width="100%"></a></td>
+    <td width="33%" align="center"><b><code>glow</code> · 23 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#glow"><img src="docs/samples/glow-preview.gif" alt="Glow style reel sample: lit yellow words over natural footage" width="100%"></a></td>
+    <td width="33%" align="center"><b><code>aqua</code> · 51 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#aqua"><img src="docs/samples/aqua-preview.gif" alt="Aqua style reel sample: bold white captions in a cool teal room and airy white scenes" width="100%"></a></td>
+  </tr>
+  <tr>
+    <td width="33%" align="center"><b><code>kinetic</code> · Bangla, 49 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#bangla"><img src="docs/samples/preview.gif" alt="Bangla kinetic typography reel sample: green captions behind the speaker, cash, laptop and headset props" width="100%"></a></td>
+    <td width="33%" align="center"><b><code>canvas</code> · 41 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#canvas"><img src="docs/samples/canvas-preview.gif" alt="Canvas style reel sample: bold type on red and white scenes with sound-wave bars" width="100%"></a></td>
+    <td width="33%" align="center"><b><code>studio</code> · 23 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#studio"><img src="docs/samples/studio-preview.gif" alt="Studio style reel sample: orange italic captions and white scenes" width="100%"></a></td>
   </tr>
 </table>
 
@@ -64,7 +68,7 @@ Seven reels, covering all six styles. Click any of them to watch it with sound.
 
 </details>
 
-## Six styles
+## Eight styles
 
 | Style | Look | Good for |
 | --- | --- | --- |
@@ -74,6 +78,8 @@ Seven reels, covering all six styles. Click any of them to watch it with sound.
 | `canvas` | A flat red or white world the camera travels through, with list bars | Tips, tools, features, step lists |
 | `studio` | Orange italic type on dim footage, white scenes with big numbers | Advice, lessons, numbered points |
 | `aqua` | Cool teal room, bold white captions, airy white scenes, garden and window sets | Courses, schools, services |
+| `verdant` | Glowing green type on deep green footage, pale explainer scenes, light sweeps | Homes, health, nature, wellness, finance |
+| `ember` | Amber type on dark footage for the problem, green for the answer | Motivation, business, coaching, problem and fix stories |
 
 Name a style when you ask, or let the skill choose from your footage and topic. [styles.md](skills/kinetic-reel-editor/references/styles.md) covers every option.
 
@@ -135,7 +141,7 @@ The result is `job/final.mp4`. For a better edit, leave out `--render`, fix mish
 | Option | What it does |
 | --- | --- |
 | `--lang bn` | Spoken language (`auto` guesses) |
-| `--style neon` | `kinetic`, `neon`, `glow`, `canvas`, `studio`, `aqua`, or `auto` to let it choose |
+| `--style neon` | `kinetic`, `neon`, `glow`, `canvas`, `studio`, `aqua`, `verdant`, `ember`, or `auto` to let it choose |
 | `--logo logo.png` | Use your brand colour |
 | `--accent blue` | Pick the colour yourself |
 | `--photos folder` | Use your own photos as b-roll |

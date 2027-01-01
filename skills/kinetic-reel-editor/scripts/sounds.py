@@ -27,7 +27,7 @@ ROLES = {
  "scan": R("scan4 beeps3 counter2 digital1", len=.9), "ratchet": R("ratchet4 clicks2 scroll2 spinning2 wheel1", len=.7), "dust": R("scatter3 fizzing3 debris2 dust1 spray2 hiss1", len=1.0), "flutter": R("shutter4 camera2 flip1", len=.6), "scribble": R("scribble4 marker4 pencil4 pen4 writing3", len=.9)}
 MOVES = {"swoosh": "whoosh", "woosh": "whoosh", "swooosh": "whoosh", "whooshes": "whoosh", "pops": "pops", "btn": "ui", "button": "ui", "interface": "ui", "sparkles": "sparkle", "magical": "magic", "riser": "riser", "uplifter": "riser", "thud": "impact", "braam": "boom"}
 STYLE = {  # what suits each look
- "kinetic": "cinematic crisp transition", "neon": "digital cinematic bass deep glitch", "glow": "soft magic synth air", "canvas": "crisp paper click snappy", "studio": "crisp cinematic transition soft", "aqua": "soft water bubble liquid air drop"}
+ "kinetic": "cinematic crisp transition", "neon": "digital cinematic bass deep glitch", "glow": "soft magic synth air", "canvas": "crisp paper click snappy", "studio": "crisp cinematic transition soft", "aqua": "soft water bubble liquid air drop", "verdant": "soft magic shimmer bubble air", "ember": "cinematic deep warm air impact"}
 JOKE = set("cartoon comic funny foghorn honk boing crickets squeak slap smack fart meme awkward bouncy gulp punch".split())
 OFTEN = {"tick", "tap_soft", "click", "type1", "type2", "type3"}; SMALL = OFTEN | {"tap", "flick", "blip", "zip", "swish", "clack", "bubble"}
 CROWD = [({"whoosh", "swish", "air", "whip", "flick"}, .3), ({"tap", "tap_soft", "zip", "bubble", "bloop", "blip"}, .09)]  # sounds of one kind this close together blur into noise: the strongest stays

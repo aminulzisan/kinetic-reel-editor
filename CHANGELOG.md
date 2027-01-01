@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.0
+
+Two glowing styles.
+
+- New style: `verdant`, with glowing green type, deep green footage and pale explainer scenes
+- New style: `ember`, with amber for the problem and green for the answer
+- New full-screen scene, `stage`, with animated pictures: clock, calendar, crowd, chart, staircase, maze, door, sunrise, icon tiles, sliders, buttons and more
+- New transitions: `bloom`, `sweep`, `ignite`, `ghost` and `dive`
+- `--style auto` can now pick either style from the footage and topic
+- Objects and pictures are no longer added to a sentence that says something does not happen
+- Speaker cut-outs on graphic scenes always reach the edges of the frame
+
 ## 1.3.0
 
 A modern sound library.

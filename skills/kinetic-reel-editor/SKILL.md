@@ -1,6 +1,6 @@
 ---
 name: kinetic-reel-editor
-description: Turns any talking video into a finished reel in one of six professional styles - kinetic (big gradient words, 3D props), neon (dark violet, glass and glowing blue type), glow (lit yellow vlog captions, whip cuts), canvas (flat red or white motion-graphics world, list bars), studio (orange italic type, white studio numbers), aqua (cool teal, bold white captions, airy white scenes). Picks style, colours, words, scenes, animations, transitions, sound effects and music itself, all timed to the voice. Use it whenever a user gives a video and wants it edited, captioned, made viral, or turned into a reel, Short, TikTok or ad, asks for motion graphics or one of these styles, or says "edit this", "same style", "eta edit kore dao" - in Bangla, English, Hindi or any language, even with no instructions at all.
+description: Turns any talking video into a finished reel in one of eight professional styles - kinetic (big gradient words, 3D props), neon (dark violet, glass and glowing blue type), glow (lit yellow vlog captions, whip cuts), canvas (flat red or white motion-graphics world, list bars), studio (orange italic type, white studio numbers), aqua (cool teal, bold white captions, airy white scenes), verdant (glowing green, pale explainer scenes), ember (amber for the problem, green for the answer). Picks style, colours, words, scenes, animations, transitions, sound effects and music itself, all timed to the voice. Use it whenever a user gives a video and wants it edited, captioned, made viral, or turned into a reel, Short, TikTok or ad, asks for motion graphics or one of these styles, or says "edit this", "same style", "eta edit kore dao" - in Bangla, English, Hindi or any language, even with no instructions at all.
 ---
 
 # Kinetic Reel Editor
@@ -19,6 +19,8 @@ Give it a talking video and it returns a finished vertical reel. Each look (type
 | `canvas` | flat red or white world, purple list bars, live waveform | tips, tools, features |
 | `studio` | orange italic type, white studio with big numbers | advice, numbered lessons |
 | `aqua` | cool teal room, bold white captions, airy white scenes, garden and window sets | courses, schools, services |
+| `verdant` | glowing green type, deep green footage, pale explainer scenes | homes, health, nature, wellness, finance |
+| `ember` | amber type on dark footage, green for the answer | motivation, business, coaching, problem and fix |
 
 Use what the user names or shows. Otherwise pass `--style auto`, which decides from the footage and topic, and tell the user they can ask for another. For any style except `kinetic`, read `references/styles.md` before editing the plan.
 
@@ -70,7 +72,7 @@ Tell the user the colour you chose and why, what you corrected, and anything you
 
 ## Colour
 
-`neon`, `glow`, `canvas`, `studio` and `aqua` keep their signature colour unless you pass `--accent auto`, a name or a hex. What follows applies to `kinetic`, and to the others with `--accent auto`.
+`neon`, `glow`, `canvas`, `studio`, `aqua`, `verdant` and `ember` keep their signature colour unless you pass `--accent auto`, a name or a hex. What follows applies to `kinetic`, and to the others with `--accent auto`.
 
 `reel.py` separates the speaker from the background, reads the hues in both, and scores ten accents on contrast with the shot, distance from the speaker's clothes, and fit with the topic. The full theme is built from the winner, including props, maps and transitions. The choice and reasons are printed and saved in the plan.
 

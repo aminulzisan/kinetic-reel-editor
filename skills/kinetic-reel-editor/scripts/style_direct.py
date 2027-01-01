@@ -6,9 +6,14 @@ from lexicon import is_stop, NUM
 from collections import Counter
 
 SERIOUS = re.compile(r"\b(die|dying|death|afraid|god|faith|grief|pray\w*|regret|forgive\w*|struggle\w*|cancer|funeral)\b|মৃত্যু|আল্লাহ", re.I)
+# the glowing styles only draw a picture when the sentence says the word for it
+GLOW = [("moonrise", r"\b(nights?|sleep\w*|asleep|moon|dreams?|midnight)\b|রাত|ঘুম", {"y": .56}), ("dial", r"\b(minutes?|hours?|clock|o'clock|waiting)\b|মিনিট|ঘণ্টা", {"y": .57, "w": .66}), ("trend", r"\b(grow\w*|increas\w*|improv\w*|progress)\b|বাড়", {"y": .58}),
+        ("maze", r"\b(confus\w*|stuck|figure out|complicated|find (a|the|your) way)\b|বিভ্রান্ত", {"solved": True, "y": .60}), ("doorway", r"\b(opportunit\w*|doors?|way out|go through|new beginning|fresh start)\b|সুযোগ|দরজা", {"y": .57}), ("crowd", r"\b(people|everyone|everybody|society)\b|মানুষ|সবাই", {"share": 1, "y": .60}), ("pulse", r"\b(heart\w*|alive|die|dying)\b|হৃদয়|হার্ট", {"y": .56})]
+TURN = r"\b(solution|solved?|answer|fix(ed)?|instead|finally|that's why|flip)\b|সমাধান|অবশেষে"
+
 def choose_style(foot, mode, text, seconds, has_props):
     """a fair default when nobody asked for a style: footage first, then the subject"""
-    t = text.lower(); s = {"neon": 0., "glow": 0., "canvas": 0., "studio": 0., "aqua": 0., "kinetic": .15}; why = {k: [] for k in s}
+    t = text.lower(); s = {"neon": 0., "glow": 0., "canvas": 0., "studio": 0., "aqua": 0., "verdant": 0., "ember": 0., "kinetic": .15}; why = {k: [] for k in s}
     def add(k, v, w): s[k] += v; why[k].append(w)
     L = foot.get("brightness", .5); C = foot.get("colourfulness", .05)
     if L < .33: add("neon", .7, "dark room"); add("studio", .45, "dark room")
@@ -21,6 +26,8 @@ def choose_style(foot, mode, text, seconds, has_props):
     if re.search(r"\b(universit\w*|colleges?|degrees?|diplomas?|courses?|students?|stud(y|ying)|scholarships?|visas?|admissions?|exams?|clinics?|healthcare|patients?|recruit\w*)\b|বিশ্ববিদ্যালয়|ভর্তি", t): add("aqua", .7, "a course, a school or a professional service")
     if len(re.findall(r"[^\W\d_a-zA-Z\u00c0-\u024f]", text)) > len(text) * .3: add("kinetic", .5, "its lettering is drawn for this script")
     if re.search(SERIOUS, t): add("studio", .6, "a serious personal story, so the calmest style")
+    if re.search(r"\b(health\w*|organic|natural|herbal|garden|trees?|skin ?care|vitamins?|digesti\w*|nutrition)\b|স্বাস্থ্য|প্রাকৃতিক|ভেষজ", t): add("verdant", .75, "health, nature or a natural product")
+    if re.search(r"\b(problems?|struggl\w*|enemy|afraid|fear|pain)\b|সমস্যা|কষ্ট", t) and re.search(TURN + r"|\b(change|better)\b", t): add("ember", 1. if re.search(TURN, t, re.I) else .75, "a problem that turns into an answer")
     if has_props > 3: add("canvas", .2, "many objects to show")
     k = max(s, key=s.get); return k, why[k] or ["no strong signal"], s
 
@@ -141,6 +148,20 @@ def plan(style, F, bounds, H):
                 elif k == 0 or (used["talk"] % 3 == 2 and len(hl) <= 12): E = [{"type": "focus", "at": r2(hw[0]["s"] - .1)}] + ([{"type": "behind", "at": r2(hw[0]["s"] - .03), "words": hwords["words"], "depth": True}] if k and len(hl) <= 12 else []); why = "camera brackets lock on to the speaker"
                 used["talk"] += 1; talk(k, C, E); why = why or "caption"
             if not last: S[-1]["transition"] = tr if S[-1]["type"] != "talk" or used["cut"] % 2 else "over"; used["cut"] += 1
+        elif style in ("verdant", "ember"):
+            C = caps(f, b); num = re.sub(r"[^0-9.,]", "", show(f["hero"])).strip(".,") if f["num"] else ""; no = any(H["NEG"].match(clean(w["w"])) or re.search("n['\u2019]t$", clean(w["w"])) for w in f["ws"]); p = None if no else prop(f); g = None if no else next((x for x in GLOW if re.search(x[1], f["txt"], re.I) and used["g_" + x[0]] < 1), None); t0 = r2(a + .12)
+            if style == "ember" and k > N * .35 and re.search(TURN, f["txt"], re.I): used["solved"] = 1
+            tone = {"tone": "solve"} if used["solved"] else {}; E = []; scr = room and d > 1.2 and (len(C) == 1 or d > 2.2)
+            if scr and re.fullmatch(r"\d{1,6}", num) and not re.fullmatch(r"(19|20)\d\d", num): hw = f["hero"]; i = f["ws"].index(hw[0]); pre, post = show(f["ws"][:i][-4:]), show([w for w in hw if not re.search(r"\d", w["w"])] + f["ws"][i + len(hw):][:3]); E = [{"type": "stat", "count": [0, int(num)], "at": r2(hw[0]["s"] - .05), "dur": round(min(.7, max(.3, b - hw[0]["s"] - .5)), 2), "y": .5, **({"lead": pre} if pre else {}), **({"tail": post} if post else {})}]; C = []; why = f"the number {num} counts up"
+            elif scr and p and used["pack_" + p] < 1: used["pack_" + p] += 1; E = [{"type": "pack", "src": p, "at": t0, "w": .56, "y": .54}]; why = f"object on a glowing ring: {p}"
+            elif scr and g and not (serious and g[0] in ("crowd", "trend")): used["g_" + g[0]] += 1; E = [{"type": g[0], "at": t0, **g[2]}]; why = f"picture for the words: {g[0]}"
+            if E:
+                for c in C: c["y"] = .15
+                bg = {"bg": "paper"} if style == "verdant" and used["stage"] % 2 and E[0]["type"] in ("pack", "dial", "stat") else {}; used["stage"] += 1; scene(k, "stage", captions=C, elements=E, **bg, **tone)
+            else:
+                if style == "ember" and used["talk"] % 3 == 1 and C: C[-1]["box"] = True
+                used["talk"] += 1; talk(k, C, **tone); why = "caption on the speaker"
+            if not last: S[-1]["transition"] = {"verdant": ("bloom", "sweep", "bloom"), "ember": ("ignite", "sweep", "dive")}[style][used["cut"] % 3]; used["cut"] += 1
         else:  # studio
             C = caps(f, b); num = re.sub(r"[^0-9০-৯.,%$€£]", "", show(f["hero"])) if f["num"] else ""
             if room and d > 1.4 and (f["props"] or num or used["studio"] < N / 4):
